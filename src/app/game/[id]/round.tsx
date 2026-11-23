@@ -144,6 +144,9 @@ export default function RoundScreen() {
                 ))}
               </ChipGrid>
               {ladder && <Text style={[styles.ladder, { color: t.textMuted }]}>{ladder}</Text>}
+              {(draft.pahaeng === "vip" || draft.vips > 0) && (
+                <Text style={[styles.ladder, { color: t.textMuted }]}>Gik nogen med i vippen, så vælg den, der endte som melder.</Text>
+              )}
             </Section>
 
             {perDoubling && (
@@ -186,6 +189,9 @@ export default function RoundScreen() {
           </>
         )}
 
+        {draft.type === "sol" && (
+          <Text style={[styles.ladder, { color: t.textMuted }]}>Gik flere med, så vælg sol for hver af dem. Hver afregnes for sig.</Text>
+        )}
         {draft.type === "sol" &&
           seated.map((p) => {
             const sol = draft.sols[p];

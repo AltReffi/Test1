@@ -63,13 +63,13 @@ En dansk **pointtæller til es-makker whist** i App Store (og senere Google Play
 - **Spiller-ID:** nye spil gemmer et ID pr. plads i `game.playerIds`. Statistikken samler på ID, så en spiller følges uanset stavemåde, og to med samme navn holdes adskilt. Ældre spil uden ID bruger navnet (uden forskel på store/små bogstaver) som ID. Brug altid `gamePlayerIds(game)` (`src/game/players.ts`). Den seneste stavemåde vises.
 - **Gemte spillere** er ikke en egen liste. De udledes af tidligere spil (`knownPlayers`), så de kommer automatisk med i backup. Ved "Nyt spil" kan man trykke på en gemt spiller, og et indtastet navn kobles til den senest brugte spiller med samme navn. Er der flere med samme navn, vælger man mellem dem, eller "Ny spiller".
 - **Omdøbning** (`/players`, link på forsiden): `renamePlayer` i `src/game/players.ts` skriver navnet om i `players` og alle runder (`seated`, `bidder`, `partner`, `sols[].player`), skriver ID'et ind i ældre spil og sætter `updatedAt`, så en gammel backup ikke henter det gamle navn tilbage. Afvises, hvis en anden i samme spil hedder det samme.
-- **Ikke med endnu (husregler):** at gå med i en vip eller en sol, kvarte, stærke, jernhånd.
+- **Gå med i vip og sol** kræver ingen ekstra regning: flere sol i samme runde afregnes hver for sig (allerede understøttet), og ved vip indtastes den, der endte som melder. Rundeskærmen viser en kort hjælpetekst om begge.
+- **Ikke med endnu (husregler):** kvarte, stærke, jernhånd. Ejeren har sagt, at gruppen ikke bruger dem.
 
 ## Næste skridt (forslag)
 1. **Test ved et rigtigt bord** i Expo Go og ret det, der føles langsomt eller forkert. Endnu ikke testet på telefonen: statistik i spillet, gemte spillere, omdøbning, "Fortryd runde" (bekræftelsesdialogen virker ikke på web) og "Del som billede".
-2. Husregler (se ovenfor), hvis gruppen bruger dem. Ejeren skal vælge hvilke.
-3. Bordvisning til iPad.
-4. Når udviklerkontoen er købt: følg tjeklisten i `docs/appstore/README.md` (EAS Build, TestFlight, App Store Connect, Small Business Program).
+2. Bordvisning til iPad.
+3. Når udviklerkontoen er købt: følg tjeklisten i `docs/appstore/README.md` (EAS Build, TestFlight, App Store Connect, Small Business Program).
 
 ## Sådan verificeres ændringer
 ```bash
