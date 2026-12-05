@@ -16,7 +16,7 @@ export function trumpBidValue(system: ScoringSystem, bid: TrumpBid): number {
   if (!Number.isInteger(bid.level) || bid.level < 7 || bid.level > 13) {
     throw new ScoringError(`Ugyldig melding: ${bid.level}. Skal være 7–13.`);
   }
-  let value = system.baseRate * system.stepFactor ** (bid.level - 7);
+  let value = system.levelValues?.[bid.level] ?? system.baseRate * system.stepFactor ** (bid.level - 7);
 
   if (system.pahaengMode === "single") {
     if (bid.pahaeng !== "ingen") value *= system.pahaengFactor;

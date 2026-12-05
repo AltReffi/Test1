@@ -203,6 +203,17 @@ describe("afregning", () => {
   });
 });
 
+describe("egen værdi pr. melding", () => {
+  it("erstatter kun den rettede melding, og påhæng, overstik og bet følger med", () => {
+    const sys = customizeSystem(WHIST_DK, { levelValues: { 9: 50 } });
+    expect(trumpBidValue(sys, bid(9))).toBe(50);
+    expect(trumpBidValue(sys, bid(8))).toBe(trumpBidValue(WHIST_DK, bid(8)));
+    expect(trumpBidValue(sys, { level: 9, pahaeng: "vip" })).toBe(50 * WHIST_DK.pahaengFactor);
+    expect(trumpOutcome(sys, bid(9), 10)).toBe(100);
+    expect(trumpOutcome(sys, bid(9), 8)).toBe(trumpOutcome(WHIST_DK, bid(9), 8) * (50 / trumpBidValue(WHIST_DK, bid(9))));
+  });
+});
+
 describe("validering af regelsæt", () => {
   it("de forudindstillede systemer er gyldige", () => {
     for (const sys of PRESET_SYSTEMS) expect(validateSystem(sys)).toBeNull();
@@ -215,6 +226,7 @@ describe("validering af regelsæt", () => {
     expect(validateSystem(customizeSystem(WHIST_DK, { lossFactor: Number.NaN }))).not.toBeNull();
     expect(validateSystem(customizeSystem(WHIST_DK, { slamBonus: -1 }))).not.toBeNull();
     expect(validateSystem(customizeSystem(WHIST_DK, { sol: { sol: 0 } }))).not.toBeNull();
+    expect(validateSystem(customizeSystem(WHIST_DK, { levelValues: { 9: 0 } }))).not.toBeNull();
   });
 
   it("tillader at slå solmeldinger fra og bruge egne takster", () => {

@@ -69,6 +69,8 @@ export interface ScoringSystem {
   baseRate: number;
   /** Faktor pr. ekstra meldt stik (2 = fordobling: 7=10, 8=20, 9=40 …). */
   stepFactor: number;
+  /** Egne værdier for enkelte meldinger (7–13), som erstatter grundtakst × faktor. Påhæng, overstik og bet regnes videre herfra. */
+  levelValues?: Partial<Record<number, number>>;
 
   /**
    * "single": ethvert påhæng ganger med pahaengFactor én gang (whist.dk, hjerteres.dk).

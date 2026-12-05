@@ -15,7 +15,7 @@ function parseNumber(text: string): number {
 const formatNumber = (n: number) => (Number.isFinite(n) ? String(n).replace(".", ",") : "");
 
 /** Talfelt der accepterer dansk komma og først melder værdien videre, når den kan læses. */
-function NumberField({ label, value, onChange, help }: { label: string; value: number; onChange: (n: number) => void; help?: string }) {
+function NumberInput({ value, onChange, highlight, compact }: { value: number; onChange: (n: number) => void; highlight?: boolean; compact?: boolean }) {
   const t = useTheme();
   const [text, setText] = useState(formatNumber(value));
   const [prevValue, setPrevValue] = useState(value);
@@ -28,32 +28,48 @@ function NumberField({ label, value, onChange, help }: { label: string; value: n
 
   const invalid = !Number.isFinite(parseNumber(text));
   return (
+    <TextInput
+      value={text}
+      onChangeText={(v) => {
+        setText(v);
+        onChange(parseNumber(v));
+      }}
+      keyboardType="decimal-pad"
+      selectTextOnFocus
+      style={[
+        styles.numberInput,
+        compact && { width: 72, minHeight: 40, paddingHorizontal: 8 },
+        {
+          color: t.text,
+          backgroundColor: t.surface,
+          borderColor: invalid ? t.negative : highlight ? t.text : t.border,
+          fontWeight: highlight ? "700" : "400",
+        },
+      ]}
+    />
+  );
+}
+
+function NumberField({ label, value, onChange, help }: { label: string; value: number; onChange: (n: number) => void; help?: string }) {
+  const t = useTheme();
+  return (
     <View style={styles.field}>
       <View style={{ flex: 1 }}>
         <Text style={{ color: t.text, fontSize: 16 }}>{label}</Text>
         {help && <Text style={{ color: t.textMuted, fontSize: 13 }}>{help}</Text>}
       </View>
-      <TextInput
-        value={text}
-        onChangeText={(v) => {
-          setText(v);
-          onChange(parseNumber(v));
-        }}
-        keyboardType="decimal-pad"
-        selectTextOnFocus
-        style={[
-          styles.numberInput,
-          { color: t.text, backgroundColor: t.surface, borderColor: invalid ? t.negative : t.border },
-        ]}
-      />
+      <NumberInput value={value} onChange={onChange} />
     </View>
   );
 }
 
 const LEVELS = [7, 8, 9, 10, 11, 12, 13];
 
-/** Pointtabel pr. melding: hjemme, med ét påhæng, og ét bet. "–" hvis regelsættet ikke kan regne den. */
-function PointTable({ system }: { system: ScoringSystem }) {
+/**
+ * Pointtabel pr. melding. Værdien kan rettes direkte (gemmes i `levelValues`), og påhæng og bet følger med.
+ * "–" hvis regelsættet ikke kan regne den.
+ */
+function PointTable({ system, onChange }: { system: ScoringSystem; onChange: (s: ScoringSystem) => void }) {
   const t = useTheme();
   const safe = (bid: TrumpBid, tricks: number) => {
     try {
@@ -63,6 +79,14 @@ function PointTable({ system }: { system: ScoringSystem }) {
       return "–";
     }
   };
+  const formula = (level: number) => system.baseRate * system.stepFactor ** (level - 7);
+  const setLevel = (level: number, n: number) => {
+    const levelValues = { ...system.levelValues };
+    if (n === formula(level)) delete levelValues[level];
+    else levelValues[level] = n;
+    onChange({ ...system, levelValues });
+  };
+  const changed = Object.keys(system.levelValues ?? {}).length > 0;
   const pahaeng = (level: number): TrumpBid => ({ level, pahaeng: "vip", vips: 1 });
   const cell = [styles.cell, { color: t.text }];
   const head = [styles.cell, { color: t.textMuted, fontSize: 13 }];
@@ -70,21 +94,32 @@ function PointTable({ system }: { system: ScoringSystem }) {
     <View>
       <View style={[styles.tableRow, { borderColor: t.border }]}>
         <Text style={[...head, styles.first]}>Melding</Text>
-        <Text style={head}>Hjemme</Text>
+        <Text style={head}>Værdi</Text>
         <Text style={head}>{system.pahaengMode === "single" ? "Påhæng" : "1 vip"}</Text>
         <Text style={head}>Ét bet</Text>
       </View>
-      {LEVELS.map((level) => (
-        <View key={level} style={[styles.tableRow, { borderColor: t.border }]}>
-          <Text style={[...cell, styles.first, { fontWeight: "600" }]}>{level}</Text>
-          <Text style={cell}>{safe({ level, pahaeng: "ingen" }, level)}</Text>
-          <Text style={cell}>{safe(pahaeng(level), level)}</Text>
-          <Text style={cell}>{safe({ level, pahaeng: "ingen" }, level - 1)}</Text>
-        </View>
-      ))}
+      {LEVELS.map((level) => {
+        const own = system.levelValues?.[level];
+        return (
+          <View key={level} style={[styles.tableRow, { borderColor: t.border, alignItems: "center" }]}>
+            <Text style={[...cell, styles.first, { fontWeight: "600" }]}>{level}</Text>
+            <View style={{ flex: 1, alignItems: "flex-end" }}>
+              <NumberInput value={own ?? formula(level)} onChange={(n) => setLevel(level, n)} highlight={own !== undefined} compact />
+            </View>
+            <Text style={cell}>{safe(pahaeng(level), level)}</Text>
+            <Text style={cell}>{safe({ level, pahaeng: "ingen" }, level - 1)}</Text>
+          </View>
+        );
+      })}
       <Text style={[styles.help, { color: t.textMuted }]}>
-        Pr. spiller på melderens side. Hvert overstik giver meldingens værdi igen. Ret tallene nedenfor, så følger tabellen med.
+        Point pr. spiller på melderens side, når meldingen går hjem. Tryk på en værdi for at rette den. Påhæng, overstik og bet regnes ud
+        fra værdien. 12 og 13 stik giver desuden slembonus.
       </Text>
+      {changed && (
+        <ChipRow>
+          <Chip label="Brug grundtakst × faktor igen" selected={false} onPress={() => onChange({ ...system, levelValues: undefined })} />
+        </ChipRow>
+      )}
     </View>
   );
 }
@@ -107,7 +142,7 @@ export function RuleEditor({ value, onChange }: { value: ScoringSystem; onChange
       </Section>
 
       <Section title="Point pr. melding">
-        <PointTable system={value} />
+        <PointTable system={value} onChange={onChange} />
       </Section>
 
       <Section title="Meldinger">

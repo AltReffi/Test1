@@ -48,6 +48,8 @@ export function GamesProvider({ children }: { children: ReactNode }) {
   const [games, setGames] = useState<Game[]>([]);
   const [customSystems, setCustomSystems] = useState<ScoringSystem[]>([]);
   const [loaded, setLoaded] = useState(false);
+  // Fejler indlæsningen, gemmes der ikke, så en tom liste aldrig overskriver de gemte spil.
+  const [loadFailed, setLoadFailed] = useState(false);
 
   useEffect(() => {
     AsyncStorage.multiGet([GAMES_KEY, SYSTEMS_KEY])
@@ -56,12 +58,15 @@ export function GamesProvider({ children }: { children: ReactNode }) {
         if (map[GAMES_KEY]) setGames(JSON.parse(map[GAMES_KEY]) as Game[]);
         if (map[SYSTEMS_KEY]) setCustomSystems(JSON.parse(map[SYSTEMS_KEY]) as ScoringSystem[]);
       })
-      .catch((e) => console.warn("Kunne ikke indlæse data", e))
+      .catch((e) => {
+        console.warn("Kunne ikke indlæse data", e);
+        setLoadFailed(true);
+      })
       .finally(() => setLoaded(true));
   }, []);
 
-  usePersist(GAMES_KEY, games, loaded);
-  usePersist(SYSTEMS_KEY, customSystems, loaded);
+  usePersist(GAMES_KEY, games, loaded && !loadFailed);
+  usePersist(SYSTEMS_KEY, customSystems, loaded && !loadFailed);
 
   const mutateGame = useCallback((id: string, fn: (g: Game) => Game) => {
     setGames((prev) => prev.map((g) => (g.id === id ? { ...fn(g), updatedAt: Date.now() } : g)));

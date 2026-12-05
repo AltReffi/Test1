@@ -71,6 +71,9 @@ export function validateSystem(system: ScoringSystem): string | null {
   if (!Number.isFinite(system.lossFactor) || system.lossFactor < 1) return "Faktoren for tabt melding skal være mindst 1.";
   if (!Number.isFinite(system.slamBonus) || system.slamBonus < 0) return "Bonus for stor slem kan ikke være negativ.";
   if (!Number.isFinite(system.solLossFactor) || system.solLossFactor < 1) return "Faktoren for tabt sol skal være mindst 1.";
+  for (const value of Object.values(system.levelValues ?? {})) {
+    if (value !== undefined && !positive(value)) return "Point pr. melding skal være større end 0.";
+  }
   for (const value of Object.values(system.sol)) {
     if (value !== null && !positive(value)) return "Solværdier skal være større end 0.";
   }

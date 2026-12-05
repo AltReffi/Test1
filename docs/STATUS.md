@@ -1,6 +1,6 @@
 # Status og overdragelse
 
-Senest opdateret: 3. november 2026. Læs denne fil først i en ny session.
+Senest opdateret: 5. december 2026. Læs denne fil først i en ny session.
 
 Skifter du fra skyen til din Mac, så se [HANDOFF-MAC.md](HANDOFF-MAC.md).
 
@@ -43,7 +43,7 @@ En dansk **pointtæller til es-makker whist** i App Store (og senere Google Play
 
    Samme visning (`src/ui/StatsView.tsx`) findes for det enkelte spil via "Statistik" øverst på stillingstavlen (`/game/[id]/stats`).
 7. Prøvespil i browseren (iPhone 13 og iPhone SE, 20 runder): en almindelig melding tager 6 tryk inkl. "Ny runde" og "Gem". Rundeskærmen er gjort kompakt (meldinger, påhæng og stik i faste kolonner), og den ruller selv stikkene frem, når makker er valgt.
-8. Egne regelsæt i appen, som gemmes til nye spil. Regelskærmen viser øverst en pointtabel (7–13: hjemme, med påhæng, ét bet), som følger med, mens man retter. Reglerne kan også rettes i et igangværende spil, hvorefter alle runder regnes om. Ændringer, der gør tidligere runder ugyldige, afvises.
+8. Egne regelsæt i appen, som gemmes til nye spil. Regelskærmen viser øverst en pointtabel (7–13: værdi, med påhæng, ét bet), som følger med, mens man retter. Værdien for den enkelte melding kan rettes direkte i tabellen (gemmes i `levelValues`, fremhævet med fed), og påhæng, overstik og bet regnes videre fra den. "Brug grundtakst × faktor igen" fjerner rettelserne. Reglerne kan også rettes i et igangværende spil, hvorefter alle runder regnes om. Ændringer, der gør tidligere runder ugyldige, afvises.
 9. Giver: stillingstavlen og rundeskærmen viser, hvem der giver. Giveren går én plads videre efter hver runde, også ved alle pas. "Skift" flytter giveren, hvis bordet og appen er uenige (gemmes som `firstDealer`).
 10. Backup og gendannelse (`/backup`, link nederst på forsiden): alle spil og egne regelsæt gemmes som JSON via dele-menuen (`expo-file-system` + `expo-sharing`). Gendannelse fletter uden at slette noget, og ved samme spil vinder den nyeste `updatedAt`. Webudgaven (`backupFile.web.ts`) downloader og vælger fil i browseren.
 11. "Del resultat" på afregningen: stilling og evt. hvem betaler hvem som tekst via React Natives `Share` (ingen ekstra pakke). Teksten bygges i `src/game/shareText.ts`. `formatPoints` og `formatKroner` ligger i `src/scoring/` og bruger rigtigt minustegn (U+2212).
@@ -51,6 +51,8 @@ En dansk **pointtæller til es-makker whist** i App Store (og senere Google Play
 13. App-ikon (spar es på grønt filt), Android-lag inkl. monokromt temaikon, splash (`expo-splash-screen`, grøn baggrund) og favicon. SVG-kilder i `assets/kilde/`, og `scripts/icon/build-icons.js` laver PNG'erne igen. Expo Go viser app-ikonet i stedet for splash, så splash ses først i et rigtigt build.
 14. "Fortryd runde" på stillingstavlen sletter sidste runde efter bekræftelse.
 15. "Del som billede" på afregningen (`react-native-view-shot` + `expo-sharing`, begge med i Expo Go). Deler stilling og hvem betaler hvem som PNG. Virker ikke på web.
+
+16. Lagring: hvert spil gemmes med det samme efter hver ændring. Fejler indlæsningen ved opstart, gemmes der ikke, så en tom liste aldrig kan overskrive de gemte spil.
 
 ## Vigtige beslutninger og antagelser
 - **Navn og bundle ID:** "Whist Regnskab" og `dk.whistregnskab.app` er godkendt af ejeren (3. november 2026). Bundle ID kan ikke ændres efter første upload.
