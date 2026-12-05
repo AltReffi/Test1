@@ -50,7 +50,11 @@ function NumberField({ label, value, onChange, help }: { label: string; value: n
   );
 }
 
-function examples(system: ScoringSystem): string[] {
+const LEVELS = [7, 8, 9, 10, 11, 12, 13];
+
+/** Pointtabel pr. melding: hjemme, med ét påhæng, og ét bet. "–" hvis regelsættet ikke kan regne den. */
+function PointTable({ system }: { system: ScoringSystem }) {
+  const t = useTheme();
   const safe = (bid: TrumpBid, tricks: number) => {
     try {
       const n = trumpOutcome(system, bid, tricks);
@@ -59,12 +63,30 @@ function examples(system: ScoringSystem): string[] {
       return "–";
     }
   };
-  return [
-    `7 alm., 7 stik: ${safe({ level: 7, pahaeng: "ingen" }, 7)}`,
-    `8 vip, 9 stik: ${safe({ level: 8, pahaeng: "vip", vips: 1 }, 9)}`,
-    `9 alm., 7 stik: ${safe({ level: 9, pahaeng: "ingen" }, 7)}`,
-    `10 gode, 13 stik: ${safe({ level: 10, pahaeng: "gode", trump: "klør" }, 13)}`,
-  ];
+  const pahaeng = (level: number): TrumpBid => ({ level, pahaeng: "vip", vips: 1 });
+  const cell = [styles.cell, { color: t.text }];
+  const head = [styles.cell, { color: t.textMuted, fontSize: 13 }];
+  return (
+    <View>
+      <View style={[styles.tableRow, { borderColor: t.border }]}>
+        <Text style={[...head, styles.first]}>Melding</Text>
+        <Text style={head}>Hjemme</Text>
+        <Text style={head}>{system.pahaengMode === "single" ? "Påhæng" : "1 vip"}</Text>
+        <Text style={head}>Ét bet</Text>
+      </View>
+      {LEVELS.map((level) => (
+        <View key={level} style={[styles.tableRow, { borderColor: t.border }]}>
+          <Text style={[...cell, styles.first, { fontWeight: "600" }]}>{level}</Text>
+          <Text style={cell}>{safe({ level, pahaeng: "ingen" }, level)}</Text>
+          <Text style={cell}>{safe(pahaeng(level), level)}</Text>
+          <Text style={cell}>{safe({ level, pahaeng: "ingen" }, level - 1)}</Text>
+        </View>
+      ))}
+      <Text style={[styles.help, { color: t.textMuted }]}>
+        Pr. spiller på melderens side. Hvert overstik giver meldingens værdi igen. Ret tallene nedenfor, så følger tabellen med.
+      </Text>
+    </View>
+  );
 }
 
 export function RuleEditor({ value, onChange }: { value: ScoringSystem; onChange: (s: ScoringSystem) => void }) {
@@ -82,6 +104,10 @@ export function RuleEditor({ value, onChange }: { value: ScoringSystem; onChange
           placeholderTextColor={t.textMuted}
           style={[styles.textInput, { color: t.text, backgroundColor: t.surface, borderColor: t.border }]}
         />
+      </Section>
+
+      <Section title="Point pr. melding">
+        <PointTable system={value} />
       </Section>
 
       <Section title="Meldinger">
@@ -128,13 +154,6 @@ export function RuleEditor({ value, onChange }: { value: ScoringSystem; onChange
         <NumberField label="Faktor ved væltet sol" help="2 = betaler dobbelt til hver" value={value.solLossFactor} onChange={(solLossFactor) => set({ solLossFactor })} />
       </Section>
 
-      <Section title="Eksempler (pr. spiller på melderens side)">
-        {examples(value).map((line) => (
-          <Text key={line} style={{ color: t.text, fontSize: 15, fontVariant: ["tabular-nums"], marginBottom: 2 }}>
-            {line}
-          </Text>
-        ))}
-      </Section>
     </View>
   );
 }
@@ -145,5 +164,8 @@ const styles = StyleSheet.create({
   textInput: { borderWidth: 1, borderRadius: 10, paddingHorizontal: 14, minHeight: 48, fontSize: 17 },
   label: { fontSize: 16, marginTop: 10, marginBottom: 8 },
   help: { fontSize: 13, marginTop: 6, marginBottom: 4, lineHeight: 18 },
+  tableRow: { flexDirection: "row", paddingVertical: 6, borderBottomWidth: StyleSheet.hairlineWidth },
+  cell: { flex: 1, fontSize: 15, textAlign: "right", fontVariant: ["tabular-nums"] },
+  first: { flex: 0.8, textAlign: "left" },
   solRow: { flexDirection: "row", alignItems: "center", gap: 12 },
 });
