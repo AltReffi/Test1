@@ -53,6 +53,7 @@ En dansk **pointtæller til es-makker whist** i App Store (og senere Google Play
 15. "Del som billede" på afregningen (`react-native-view-shot` + `expo-sharing`, begge med i Expo Go). Deler stilling og hvem betaler hvem som PNG. Virker ikke på web.
 
 16. Lagring: hvert spil gemmes med det samme efter hver ændring. Fejler indlæsningen ved opstart, gemmes der ikke, så en tom liste aldrig kan overskrive de gemte spil.
+17. Webapp på https://whist-regnskab.vercel.app (Vercel-projektet `whist-regnskab` under altreffi). `public/index.html` og `public/manifest.json` gør den klar til "Føj til hjemmeskærm" på iPhone og iPad, og `vercel.json` sender alle ruter til `index.html`. Ny udgave: `vercel deploy --prod` fra roden. Den deployes ikke automatisk ved push. Data ligger pr. enhed, og man flytter spil mellem enheder med backup.
 
 ## Vigtige beslutninger og antagelser
 - **Navn og bundle ID:** "Whist Regnskab" og `dk.whistregnskab.app` er godkendt af ejeren (3. november 2026). Bundle ID kan ikke ændres efter første upload.
