@@ -1,13 +1,14 @@
 import * as Haptics from "expo-haptics";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { useRef, useState } from "react";
-import { Alert, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from "react-native";
+import { Alert, ScrollView, StyleSheet, Text, TextInput, View, type ScrollViewInstance } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scoreRound, trumpBidValue, trumpOutcome, type PlayerId, type SolKind } from "@/scoring";
 import {
   PAHAENG_OPTIONS,
   SOL_LABELS,
   TRUMP_OPTIONS,
+  describeRound,
   draftFromRound,
   emptyDraft,
   roundFromDraft,
@@ -15,6 +16,7 @@ import {
   nextDealer,
   type RoundDraft,
 } from "@/game/model";
+import { draftFromSpeech, isConfirmation } from "@/game/speech";
 import { useGames } from "@/game/store";
 import { Button, Chip, ChipGrid, ChipRow, Points, Section } from "@/ui/components";
 import { formatPoints, useTheme } from "@/ui/theme";
@@ -36,6 +38,9 @@ export default function RoundScreen() {
 
   const [draft, setDraft] = useState<RoundDraft>(() => (existing ? draftFromRound(existing) : emptyDraft()));
   const scrollRef = useRef<ScrollViewInstance>(null);
+  // Indtaling: null = lukket, ellers teksten fra dikteringen. `heard` = det, appen forstod sidst.
+  const [speech, setSpeech] = useState<string | null>(null);
+  const [heard, setHeard] = useState<string | null>(null);
 
   if (!game) return null;
   const system = gameSystem(game);
@@ -78,6 +83,18 @@ export default function RoundScreen() {
     ]);
   };
 
+  const submitSpeech = () => {
+    const text = speech?.trim() ?? "";
+    if (!text) return;
+    setSpeech("");
+    if (isConfirmation(text)) {
+      if (result.ok) save();
+      return;
+    }
+    setDraft(draftFromSpeech(text, seated));
+    setHeard(text);
+  };
+
   // Stik er det sidste valg. Rul dem frem, når makker er valgt, så de ikke gemmer sig under kanten.
   const choosePartner = (partner: PlayerId | "self") => {
     update({ partner });
@@ -101,8 +118,35 @@ export default function RoundScreen() {
             <Chip label="Melding" selected={draft.type === "trump"} onPress={() => update({ type: "trump" })} wide />
             <Chip label="Sol" selected={draft.type === "sol"} onPress={() => update({ type: "sol" })} wide />
             <Chip label="Alle pas" selected={draft.type === "pass"} onPress={() => update({ type: "pass" })} wide />
+            <Chip label="Indtal" selected={speech !== null} onPress={() => setSpeech(speech === null ? "" : null)} />
           </ChipRow>
         </View>
+
+        {speech !== null && (
+          <View style={[styles.speech, { borderColor: heard ? t.accent : t.border, backgroundColor: t.surface }]}>
+            {heard && (
+              <>
+                <Text style={{ color: t.textMuted, fontSize: 13 }}>Hørte: “{heard}”</Text>
+                <Text style={[styles.heard, { color: result.ok ? t.text : t.textMuted }]}>
+                  {result.ok ? describeRound(result.round) : `${result.missing} nedenfor`}
+                </Text>
+              </>
+            )}
+            <TextInput
+              value={speech}
+              onChangeText={setSpeech}
+              onSubmitEditing={submitSpeech}
+              autoFocus
+              returnKeyType="done"
+              placeholder={heard && result.ok ? "Sig “godkendt” eller tryk Gem" : "Tryk på mikrofonen på tastaturet"}
+              placeholderTextColor={t.textMuted}
+              style={[styles.speechInput, { color: t.text, borderColor: t.border }]}
+            />
+            {!heard && (
+              <Text style={{ color: t.textMuted, fontSize: 13 }}>Fx “Jakob 9 vip med Anna, 10 stik”, “Anna sol væltet” eller “alle pas”.</Text>
+            )}
+          </View>
+        )}
 
         {draft.type === "trump" && (
           <>
@@ -247,5 +291,8 @@ const styles = StyleSheet.create({
   footer: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: 16, paddingTop: 12, gap: 10 },
   preview: { flexDirection: "row", gap: 6 },
   previewCell: { flex: 1, minWidth: 0, alignItems: "center" },
+  speech: { borderWidth: 2, borderRadius: 14, padding: 12, gap: 8, marginBottom: 20 },
+  heard: { fontSize: 20, fontWeight: "700" },
+  speechInput: { borderWidth: 1, borderRadius: 10, paddingHorizontal: 12, minHeight: 44, fontSize: 17 },
   missing: { textAlign: "center", fontSize: 15, minHeight: 20 },
 });
