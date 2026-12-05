@@ -55,6 +55,8 @@ En dansk **pointtæller til es-makker whist** i App Store (og senere Google Play
 16. Lagring: hvert spil gemmes med det samme efter hver ændring. Fejler indlæsningen ved opstart, gemmes der ikke, så en tom liste aldrig kan overskrive de gemte spil.
 17. Webapp på https://whist-regnskab.vercel.app (Vercel-projektet `whist-regnskab` under altreffi). `public/index.html` og `public/manifest.json` gør den klar til "Føj til hjemmeskærm" på iPhone og iPad, og `vercel.json` sender alle ruter til `index.html`. Ny udgave: `vercel deploy --prod` fra roden. Den deployes ikke automatisk ved push. Data ligger pr. enhed, og man flytter spil mellem enheder med backup.
 18. "Indtal" på rundeskærmen (valgfrit, den klassiske indtastning er uændret): et tekstfelt, hvor man bruger tastaturets diktering, fx "Jakob 9 vip med Anna, 10 stik", "Anna sol væltet" eller "alle pas". `src/game/speech.ts` udfylder rundekladden og tåler dikteringens stavemåde af navne (Jacob/Jakob). Det forståede vises fremhævet, og man godkender med "Gem runde" eller ved at sige "godkendt". Det, der ikke blev forstået, vælger man selv.
+19. 1., 2. og 3. vip (hvilket kattekort der blev trumf) i whist.dk og Hjerteres: fordobler for hvert kort (7 vip = 20/40/80). Valgt af ejeren 5. december 2026. Ældre runder uden antal regnes som 1. vip, så deres point er uændrede. Kan også indtales ("anden vip", "3. vip").
+20. Backup på web bruger dele-menuen (`navigator.share`) på iPhone og iPad, så filen kan gemmes i Filer.
 
 ## Vigtige beslutninger og antagelser
 - **Navn og bundle ID:** "Whist Regnskab" og `dk.whistregnskab.app` er godkendt af ejeren (3. november 2026). Bundle ID kan ikke ændres efter første upload.

@@ -117,10 +117,10 @@ describe("rettelse af regelsæt i et spil", () => {
   });
 
   it("opsummering", () => {
-    expect(summarizeSystem(WHIST_DK)).toBe("7 = 10, ×2 pr. stik · påhæng ×2 · bet ×2 · sol 50/100/150/200");
+    expect(summarizeSystem(WHIST_DK)).toBe("7 = 10, ×2 pr. stik · påhæng ×2 (2. og 3. vip ×4/×8) · bet ×2 · sol 50/100/150/200");
     expect(summarizeSystem(JEBERG)).toBe("7 = 10, ×2 pr. stik · gode/sans, halve og vip ×2 hver · bet ×2 pr. stik · stor slem +200 · sol 50/100/200");
     expect(summarizeSystem(customizeSystem(WHIST_DK, { baseRate: 2.5, sol: { sol: null, renSol: null, bordlaegger: null, renBordlaegger: null } }))).toBe(
-      "7 = 2,5, ×2 pr. stik · påhæng ×2 · bet ×2 · ingen sol",
+      "7 = 2,5, ×2 pr. stik · påhæng ×2 (2. og 3. vip ×4/×8) · bet ×2 · ingen sol",
     );
   });
 });

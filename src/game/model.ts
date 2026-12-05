@@ -193,7 +193,11 @@ export function roundFromDraft(players: PlayerId[], system: ScoringSystem, draft
       bid: {
         level: draft.level,
         pahaeng: draft.pahaeng,
-        ...(perDoubling ? { vips: draft.vips, trump: draft.trump ?? undefined } : {}),
+        ...(perDoubling
+          ? { vips: draft.vips, trump: draft.trump ?? undefined }
+          : draft.pahaeng === "vip"
+            ? { vips: Math.max(1, draft.vips) }
+            : {}),
       },
       tricks: draft.tricks,
     },
@@ -206,7 +210,8 @@ export function describeRound(round: Round): string {
   if (round.type === "sol") {
     return round.sols.map((s) => `${s.player} ${SOL_LABELS[s.kind].toLowerCase()} ${s.success ? "✓" : "✗"}`).join(", ");
   }
-  const pahaeng = round.bid.pahaeng === "ingen" ? "" : ` ${round.bid.pahaeng}`;
+  const vips = round.bid.vips ?? 1;
+  const pahaeng = round.bid.pahaeng === "ingen" ? "" : round.bid.pahaeng === "vip" && vips > 1 ? ` ${vips}. vip` : ` ${round.bid.pahaeng}`;
   const partner = round.partner === null ? " selvmakker" : ` m. ${round.partner}`;
   return `${round.bidder} ${round.bid.level}${pahaeng}${partner} · ${round.tricks} stik`;
 }
@@ -256,7 +261,7 @@ export function checkRoundsAgainstSystem(system: ScoringSystem, rounds: readonly
 /** Kort opsummering af et regelsæt, fx "7 = 10, ×2 pr. stik · påhæng ×2 · bet ×2 · sol 50/100/150/200". */
 export function summarizeSystem(s: ScoringSystem): string {
   const n = (x: number) => String(x).replace(".", ",");
-  const pahaeng = s.pahaengMode === "single" ? `påhæng ×${n(s.pahaengFactor)}` : `gode/sans, halve og vip ×${n(s.pahaengFactor)} hver`;
+  const pahaeng = s.pahaengMode === "single" ? `påhæng ×${n(s.pahaengFactor)} (2. og 3. vip ×${n(s.pahaengFactor ** 2)}/×${n(s.pahaengFactor ** 3)})` : `gode/sans, halve og vip ×${n(s.pahaengFactor)} hver`;
   const loss = s.lossMode === "flat" ? `bet ×${n(s.lossFactor)}` : `bet ×${n(s.lossFactor)} pr. stik`;
   const sols = (["sol", "renSol", "bordlaegger", "renBordlaegger"] as const)
     .map((k) => s.sol[k])

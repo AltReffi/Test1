@@ -187,6 +187,16 @@ export default function RoundScreen() {
                   />
                 ))}
               </ChipGrid>
+              {!perDoubling && draft.pahaeng === "vip" && (
+                <>
+                  <View style={{ height: 6 }} />
+                  <ChipGrid columns={3}>
+                    {[1, 2, 3].map((v) => (
+                      <Chip key={v} compact label={`${v}. vip`} selected={Math.max(1, draft.vips) === v} onPress={() => update({ vips: v })} />
+                    ))}
+                  </ChipGrid>
+                </>
+              )}
               {ladder && <Text style={[styles.ladder, { color: t.textMuted }]}>{ladder}</Text>}
               {(draft.pahaeng === "vip" || draft.vips > 0) && (
                 <Text style={[styles.ladder, { color: t.textMuted }]}>Gik nogen med i vippen, så vælg den, der endte som melder.</Text>

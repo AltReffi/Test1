@@ -19,7 +19,12 @@ export function trumpBidValue(system: ScoringSystem, bid: TrumpBid): number {
   let value = system.levelValues?.[bid.level] ?? system.baseRate * system.stepFactor ** (bid.level - 7);
 
   if (system.pahaengMode === "single") {
-    if (bid.pahaeng !== "ingen") value *= system.pahaengFactor;
+    if (bid.pahaeng === "vip") {
+      // 1., 2. eller 3. vip (hvilket kattekort der blev trumf): fordobler for hvert kort.
+      const vips = bid.vips ?? 1;
+      if (!Number.isInteger(vips) || vips < 1 || vips > 3) throw new ScoringError(`Ugyldig vip: ${vips}. Skal være 1–3.`);
+      value *= system.pahaengFactor ** vips;
+    } else if (bid.pahaeng !== "ingen") value *= system.pahaengFactor;
     return value;
   }
 

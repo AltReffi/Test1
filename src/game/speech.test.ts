@@ -15,6 +15,12 @@ describe("indtalt runde", () => {
     expect(say("Karl syv gode selvmakker hjem")).toMatchObject({ bidder: "Carl", pahaeng: "gode", partner: "self", tricks: 7 });
   });
 
+  it("forstår 1., 2. og 3. vip", () => {
+    expect(say("Jakob 9 anden vip med Anna 9 stik")).toMatchObject({ level: 9, pahaeng: "vip", vips: 2, tricks: 9 });
+    expect(say("Jakob 9, 3. vip med Anna 9 stik")).toMatchObject({ level: 9, vips: 3, tricks: 9 });
+    expect(say("Jakob 9 vip med Anna 9 stik").vips).toBe(1);
+  });
+
   it("forstår bet og overstik", () => {
     expect(say("Anna 10 med Carl to bet").tricks).toBe(8);
     expect(say("Anna 10 med Carl en bet").tricks).toBe(9);

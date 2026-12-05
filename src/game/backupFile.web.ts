@@ -1,12 +1,23 @@
 // Webudgave til test i browseren: download som fil og vælg fil med <input type="file">.
 
 export async function shareBackupFile(fileName: string, json: string): Promise<void> {
-  const url = URL.createObjectURL(new Blob([json], { type: "application/json" }));
+  // På iPhone/iPad: dele-menuen, så filen kan gemmes i Filer eller sendes. Ellers almindelig download.
+  const file = new File([json], fileName, { type: "application/json" });
+  if (navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file] });
+      return;
+    } catch (e) {
+      if ((e as Error).name === "AbortError") return;
+    }
+  }
+  const url = URL.createObjectURL(file);
   const a = document.createElement("a");
   a.href = url;
   a.download = fileName;
   a.click();
-  URL.revokeObjectURL(url);
+  // Safari skal nå at hente filen, før adressen frigives.
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
 export function pickBackupFile(): Promise<string | null> {

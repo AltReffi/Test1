@@ -7,6 +7,7 @@ const NUMBER_WORDS: Record<string, number> = {
 };
 const PAHAENG: Record<string, Pahaeng> = { vip: "vip", vipper: "vip", vippet: "vip", gode: "gode", sans: "sans", halve: "halve" };
 const TRUMPS: Record<string, Trump> = { spar: "spar", hjerter: "hjerter", ruder: "ruder", klør: "klør" };
+const ORDINALS: Record<string, number> = { første: 1, anden: 2, andet: 2, tredje: 3 };
 const CONFIRM = new Set(["godkendt", "godkend", "godkender", "gem", "ja", "ok", "okay"]);
 
 /** Navne skrevet, som dikteringen typisk staver dem forskelligt (Jacob/Jakob, Mathias/Matias). */
@@ -83,7 +84,12 @@ export function draftFromSpeech(text: string, players: readonly PlayerId[]): Rou
     const n = num(w);
     const next = words[i + 1];
 
-    if (PAHAENG[w]) {
+    const ordinal = ORDINALS[w] ?? (n !== null && n >= 1 && n <= 3 ? n : null);
+    if (ordinal !== null && next !== undefined && PAHAENG[next] === "vip") {
+      draft.pahaeng = "vip";
+      draft.vips = ordinal;
+      i++;
+    } else if (PAHAENG[w]) {
       draft.pahaeng = PAHAENG[w];
       if (draft.pahaeng === "vip") draft.vips = Math.max(1, draft.vips);
       if (draft.pahaeng === "sans") draft.trump = "sans";

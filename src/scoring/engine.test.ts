@@ -203,6 +203,16 @@ describe("afregning", () => {
   });
 });
 
+describe("1., 2. og 3. vip (whist.dk)", () => {
+  it("fordobler for hvert vendt kattekort, og uden antal tæller det som 1. vip", () => {
+    expect(trumpBidValue(WHIST_DK, { level: 7, pahaeng: "vip" })).toBe(20);
+    expect(trumpBidValue(WHIST_DK, { level: 7, pahaeng: "vip", vips: 2 })).toBe(40);
+    expect(trumpBidValue(WHIST_DK, { level: 7, pahaeng: "vip", vips: 3 })).toBe(80);
+    expect(trumpBidValue(WHIST_DK, { level: 7, pahaeng: "gode", vips: 3 })).toBe(20);
+    expect(() => trumpBidValue(WHIST_DK, { level: 7, pahaeng: "vip", vips: 4 })).toThrow();
+  });
+});
+
 describe("egen værdi pr. melding", () => {
   it("erstatter kun den rettede melding, og påhæng, overstik og bet følger med", () => {
     const sys = customizeSystem(WHIST_DK, { levelValues: { 9: 50 } });
