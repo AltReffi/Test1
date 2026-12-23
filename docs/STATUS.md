@@ -1,6 +1,6 @@
 # Status og overdragelse
 
-Senest opdateret: 23. december 2026. Seneste arbejde ligger på grenen `claude/whist-klar-til-app-store-951b1a`, som ligger foran `main` og ikke er flettet, pushet eller udgivet. `whist-klar-til-app-store` er flettet til `main`. Læs denne fil først i en ny session.
+Senest opdateret: 23. december 2026. Alt arbejde ligger på `main`. Webappen er ikke udgivet igen siden de sidste rettelser. Læs denne fil først i en ny session.
 
 Skifter du fra skyen til din Mac, så se [HANDOFF-MAC.md](HANDOFF-MAC.md).
 
