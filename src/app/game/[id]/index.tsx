@@ -42,8 +42,8 @@ export default function GameScreen() {
         options={{
           title: system.name,
           headerRight: () => (
-            // På web går sidehovedet helt ud til kanten. På iPhone sørger systemet selv for luft.
-            <View style={{ flexDirection: "row", gap: 18, marginRight: Platform.OS === "web" ? 16 : 0 }}>
+            // Luft til skærmkanten på web og til kanten af systemets knapflade på iPhone.
+            <View style={{ flexDirection: "row", gap: 18, paddingHorizontal: Platform.select({ web: 16, ios: 8, default: 0 }) }}>
               <Pressable
                 accessibilityRole="button"
                 hitSlop={12}
@@ -143,7 +143,7 @@ const styles = StyleSheet.create({
   totalCell: { flex: 1, minWidth: 0, alignItems: "center" },
   name: { fontSize: 14, fontWeight: "600", marginBottom: 2 },
   dealerMark: { fontSize: 12, fontWeight: "700", marginTop: 2, textTransform: "uppercase", letterSpacing: 0.5 },
-  dealerRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 4 },
+  dealerRow: { flexDirection: "row", flexWrap: "wrap", columnGap: 12, rowGap: 6, justifyContent: "space-between", alignItems: "center", paddingHorizontal: 4 },
   dealerText: { fontSize: 15 },
   empty: { textAlign: "center", marginTop: 24, fontSize: 16 },
   row: { borderBottomWidth: StyleSheet.hairlineWidth, paddingVertical: 10, gap: 6 },

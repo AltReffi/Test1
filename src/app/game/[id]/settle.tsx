@@ -77,7 +77,7 @@ export default function SettleScreen() {
               <Text style={{ color: t.textMuted }}>Ingen skylder noget.</Text>
             ) : (
               transfers.map((tr, i) => (
-                <View key={i} accessible style={[styles.row, { borderColor: t.border }]}>
+                <View key={i} accessible accessibilityLabel={`${tr.from} betaler ${tr.to} ${formatKroner(tr.oere)}`} style={[styles.row, { borderColor: t.border }]}>
                   <Text style={[styles.name, { color: t.text }]}>
                     {tr.from} → {tr.to}
                   </Text>

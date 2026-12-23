@@ -115,8 +115,8 @@ export function StatsView({ stats, showStanding }: { stats: StatsResult; showSta
       {records.length > 0 && (
         <Section title="Rekorder">
           {records.map(([label, value]) => (
-            <View key={label} accessible style={[styles.row, { borderColor: t.border }]}>
-              <Text style={{ color: t.textMuted, fontSize: 15, flex: 1 }}>{label}</Text>
+            <View key={label} accessible style={[styles.row, { borderColor: t.border, flexWrap: "wrap" }]}>
+              <Text style={{ color: t.textMuted, fontSize: 15, flexGrow: 1 }}>{label}</Text>
               <Text style={{ color: t.text, fontSize: 15, fontWeight: "600", fontVariant: ["tabular-nums"], flexShrink: 1, textAlign: "right" }}>{value}</Text>
             </View>
           ))}

@@ -2,6 +2,9 @@ import { Children, type ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View, type ViewStyle } from "react-native";
 import { formatPoints, useTheme } from "./theme";
 
+/** Ved stor tekst skrumper teksten i stedet for at knække, så "−960" ikke bliver til "−96" og "0". */
+export const oneLine = { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.4 } as const;
+
 export function Section({ title, children, right }: { title: string; children: ReactNode; right?: ReactNode }) {
   const t = useTheme();
   return (
@@ -83,7 +86,7 @@ export function Chip({
         },
       ]}
     >
-      <Text style={[styles.chipText, { color: selected ? t.accentText : t.text }]}>{label}</Text>
+      <Text {...(compact ? oneLine : undefined)} style={[styles.chipText, { color: selected ? t.accentText : t.text }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -115,7 +118,7 @@ export function Button({
         style,
       ]}
     >
-      <Text style={[styles.buttonText, { color: fg }]}>{label}</Text>
+      <Text {...oneLine} style={[styles.buttonText, { color: fg }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -124,7 +127,7 @@ export function Points({ value, size = 15, bold }: { value: number; size?: numbe
   const t = useTheme();
   const color = value > 0 ? t.positive : value < 0 ? t.negative : t.textMuted;
   return (
-    <Text style={{ color, fontSize: size, fontWeight: bold ? "700" : "500", fontVariant: ["tabular-nums"] }}>
+    <Text {...oneLine} style={{ color, fontSize: size, fontWeight: bold ? "700" : "500", fontVariant: ["tabular-nums"] }}>
       {formatPoints(value)}
     </Text>
   );

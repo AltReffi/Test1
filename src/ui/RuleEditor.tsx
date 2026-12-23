@@ -2,7 +2,7 @@ import { useState } from "react";
 import { StyleSheet, Switch, Text, TextInput, View } from "react-native";
 import { trumpOutcome, type ScoringSystem, type SolKind, type TrumpBid } from "@/scoring";
 import { SOL_LABELS } from "@/game/model";
-import { Chip, ChipRow, Section } from "./components";
+import { Chip, ChipRow, Section, oneLine } from "./components";
 import { formatPoints, useTheme } from "./theme";
 
 const SOL_KINDS: SolKind[] = ["sol", "renSol", "bordlaegger", "renBordlaegger"];
@@ -37,6 +37,7 @@ function NumberInput({ label, value, onChange, highlight, compact }: { label: st
       }}
       keyboardType="decimal-pad"
       selectTextOnFocus
+      maxFontSizeMultiplier={1.3} // Feltet har fast bredde. Større tekst ville klippe "160" til "16".
       style={[
         styles.numberInput,
         compact && { width: 72, minHeight: 40, paddingHorizontal: 8 },
@@ -94,10 +95,10 @@ function PointTable({ system, onChange }: { system: ScoringSystem; onChange: (s:
   return (
     <View>
       <View style={[styles.tableRow, { borderColor: t.border }]}>
-        <Text style={[...head, styles.first]}>Melding</Text>
-        <Text style={head}>Værdi</Text>
-        <Text style={head}>{system.pahaengMode === "single" ? "Påhæng" : "1 vip"}</Text>
-        <Text style={head}>Ét bet</Text>
+        <Text {...oneLine} style={[...head, styles.first]}>Melding</Text>
+        <Text {...oneLine} style={head}>Værdi</Text>
+        <Text {...oneLine} style={head}>{system.pahaengMode === "single" ? "Påhæng" : "1 vip"}</Text>
+        <Text {...oneLine} style={head}>Ét bet</Text>
       </View>
       {LEVELS.map((level) => {
         const own = system.levelValues?.[level];
@@ -107,8 +108,8 @@ function PointTable({ system, onChange }: { system: ScoringSystem; onChange: (s:
             <View style={{ flex: 1, alignItems: "flex-end" }}>
               <NumberInput label={`Værdi af melding ${level}`} value={own ?? formula(level)} onChange={(n) => setLevel(level, n)} highlight={own !== undefined} compact />
             </View>
-            <Text style={cell}>{safe(pahaeng(level), level)}</Text>
-            <Text style={cell}>{safe({ level, pahaeng: "ingen" }, level - 1)}</Text>
+            <Text {...oneLine} style={cell}>{safe(pahaeng(level), level)}</Text>
+            <Text {...oneLine} style={cell}>{safe({ level, pahaeng: "ingen" }, level - 1)}</Text>
           </View>
         );
       })}
