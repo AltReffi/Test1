@@ -12,6 +12,10 @@
       "bundleIdentifier": "dk.whistregnskab.app",
       "config": {
         "usesNonExemptEncryption": false
+      },
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "da",
+        "CFBundleLocalizations": ["da"]
       }
     },
     "android": {
