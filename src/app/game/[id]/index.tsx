@@ -1,8 +1,9 @@
 import { Stack, router, useLocalSearchParams } from "expo-router";
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { describeRound, firstDealerFor, gameSystem, nextDealer, roundsWithRunningTotals } from "@/game/model";
 import { useGames } from "@/game/store";
 import { Button, Points } from "@/ui/components";
+import { confirmDestructive } from "@/ui/confirm";
 import { useTheme } from "@/ui/theme";
 
 export default function GameScreen() {
@@ -32,10 +33,7 @@ export default function GameScreen() {
     const last = game.rounds.length - 1;
     const round = game.rounds[last];
     if (!round) return;
-    Alert.alert(`Fortryd runde ${last + 1}?`, describeRound(round), [
-      { text: "Annuller", style: "cancel" },
-      { text: "Fortryd", style: "destructive", onPress: () => deleteRound(game.id, last) },
-    ]);
+    confirmDestructive(`Fortryd runde ${last + 1}?`, describeRound(round), "Fortryd", () => deleteRound(game.id, last));
   };
 
   return (

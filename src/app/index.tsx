@@ -1,9 +1,10 @@
 import { router } from "expo-router";
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { totals } from "@/scoring";
 import { gameSystem } from "@/game/model";
 import { useGames } from "@/game/store";
 import { Button, Points } from "@/ui/components";
+import { confirmDestructive } from "@/ui/confirm";
 import { useTheme } from "@/ui/theme";
 
 export default function HomeScreen() {
@@ -11,10 +12,7 @@ export default function HomeScreen() {
   const { games, loaded, deleteGame } = useGames();
 
   const confirmDelete = (id: string) =>
-    Alert.alert("Slet spil?", "Spillet og alle runder slettes.", [
-      { text: "Annuller", style: "cancel" },
-      { text: "Slet", style: "destructive", onPress: () => deleteGame(id) },
-    ]);
+    confirmDestructive("Slet spil?", "Spillet og alle runder slettes.", "Slet", () => deleteGame(id));
 
   return (
     <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.container}>

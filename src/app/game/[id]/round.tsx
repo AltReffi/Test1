@@ -1,7 +1,7 @@
 import * as Haptics from "expo-haptics";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { useRef, useState } from "react";
-import { Alert, ScrollView, StyleSheet, Text, TextInput, View, type ScrollViewInstance } from "react-native";
+import { ScrollView, StyleSheet, Text, TextInput, View, type ScrollViewInstance } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scoreRound, trumpBidValue, trumpOutcome, type PlayerId, type SolKind } from "@/scoring";
 import {
@@ -19,6 +19,7 @@ import {
 import { draftFromSpeech, isConfirmation } from "@/game/speech";
 import { useGames } from "@/game/store";
 import { Button, Chip, ChipGrid, ChipRow, Points, Section } from "@/ui/components";
+import { confirmDestructive } from "@/ui/confirm";
 import { formatPoints, useTheme } from "@/ui/theme";
 
 const LEVELS = [7, 8, 9, 10, 11, 12, 13];
@@ -70,17 +71,10 @@ export default function RoundScreen() {
 
   const remove = () => {
     if (editIndex === null) return;
-    Alert.alert("Slet runde?", undefined, [
-      { text: "Annuller", style: "cancel" },
-      {
-        text: "Slet",
-        style: "destructive",
-        onPress: () => {
-          deleteRound(game.id, editIndex);
-          router.back();
-        },
-      },
-    ]);
+    confirmDestructive("Slet runde?", undefined, "Slet", () => {
+      deleteRound(game.id, editIndex);
+      router.back();
+    });
   };
 
   const submitSpeech = () => {

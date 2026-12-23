@@ -1,10 +1,11 @@
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
 import { PRESET_SYSTEMS, validateSystem, type ScoringSystem } from "@/scoring";
 import { newCustomSystemId, systemById } from "@/game/model";
 import { useGames } from "@/game/store";
 import { Button } from "@/ui/components";
+import { confirmDestructive } from "@/ui/confirm";
 import { RuleEditor } from "@/ui/RuleEditor";
 import { useTheme } from "@/ui/theme";
 
@@ -33,17 +34,10 @@ export default function EditRulesScreen() {
   };
 
   const remove = () =>
-    Alert.alert("Slet regelsæt?", "Spil, der allerede bruger det, beholder deres egen kopi.", [
-      { text: "Annuller", style: "cancel" },
-      {
-        text: "Slet",
-        style: "destructive",
-        onPress: () => {
-          deleteCustomSystem(draft.id);
-          router.back();
-        },
-      },
-    ]);
+    confirmDestructive("Slet regelsæt?", "Spil, der allerede bruger det, beholder deres egen kopi.", "Slet", () => {
+      deleteCustomSystem(draft.id);
+      router.back();
+    });
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
