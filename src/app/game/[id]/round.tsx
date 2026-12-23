@@ -77,8 +77,9 @@ export default function RoundScreen() {
     });
   };
 
-  const submitSpeech = () => {
-    const text = speech?.trim() ?? "";
+  // Teksten kommer fra feltet selv: `speech` kan være et par tegn bagud, når dikteringen afsluttes hurtigt.
+  const submitSpeech = (raw: string) => {
+    const text = raw.trim();
     if (!text) return;
     setSpeech("");
     if (isConfirmation(text)) {
@@ -130,8 +131,9 @@ export default function RoundScreen() {
               accessibilityLabel="Indtal runde"
               value={speech}
               onChangeText={setSpeech}
-              onSubmitEditing={submitSpeech}
+              onSubmitEditing={(e) => submitSpeech(e.nativeEvent.text)}
               autoFocus
+              autoCorrect={false}
               returnKeyType="done"
               placeholder={heard && result.ok ? "Sig “godkendt” eller tryk Gem" : "Tryk på mikrofonen på tastaturet"}
               placeholderTextColor={t.textMuted}
