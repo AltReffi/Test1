@@ -4,12 +4,15 @@ import type { Round, ScoringSystem } from "@/scoring";
 import { mergeBackup, type Backup, type MergeResult } from "./backup";
 import type { Game } from "./model";
 import { renamePlayer, type RenameResult } from "./players";
+import { saveJson } from "./storage";
 
 const GAMES_KEY = "whist:games:v1";
 const SYSTEMS_KEY = "whist:systems:v1";
 
 interface GamesContextValue {
   loaded: boolean;
+  /** "load": gemte data kunne ikke læses, så intet gemmes. "save": seneste gemning fejlede. */
+  storageProblem: "load" | "save" | null;
   games: Game[];
   /** Egne regelsæt, der kan vælges ved nyt spil. */
   customSystems: ScoringSystem[];
@@ -31,8 +34,9 @@ interface GamesContextValue {
 
 const GamesContext = createContext<GamesContextValue | null>(null);
 
-/** Gemmer `value` under `key`, men først når data er indlæst, og ikke lige efter indlæsningen. */
-function usePersist<T>(key: string, value: T, loaded: boolean) {
+/** Gemmer `value` under `key`, men først når data er indlæst, og ikke lige efter indlæsningen. Returnerer, om seneste gemning fejlede. */
+function usePersist<T>(key: string, value: T, loaded: boolean): boolean {
+  const [failed, setFailed] = useState(false);
   const skip = useRef(true);
   useEffect(() => {
     if (!loaded) return;
@@ -40,8 +44,15 @@ function usePersist<T>(key: string, value: T, loaded: boolean) {
       skip.current = false;
       return;
     }
-    AsyncStorage.setItem(key, JSON.stringify(value)).catch((e) => console.warn(`Kunne ikke gemme ${key}`, e));
+    let latest = true;
+    saveJson(AsyncStorage, key, value).then((ok) => {
+      if (latest) setFailed(!ok);
+    });
+    return () => {
+      latest = false;
+    };
   }, [key, value, loaded]);
+  return failed;
 }
 
 export function GamesProvider({ children }: { children: ReactNode }) {
@@ -65,8 +76,9 @@ export function GamesProvider({ children }: { children: ReactNode }) {
       .finally(() => setLoaded(true));
   }, []);
 
-  usePersist(GAMES_KEY, games, loaded && !loadFailed);
-  usePersist(SYSTEMS_KEY, customSystems, loaded && !loadFailed);
+  const gamesFailed = usePersist(GAMES_KEY, games, loaded && !loadFailed);
+  const systemsFailed = usePersist(SYSTEMS_KEY, customSystems, loaded && !loadFailed);
+  const storageProblem = loadFailed ? "load" : gamesFailed || systemsFailed ? "save" : null;
 
   const mutateGame = useCallback((id: string, fn: (g: Game) => Game) => {
     setGames((prev) => prev.map((g) => (g.id === id ? { ...fn(g), updatedAt: Date.now() } : g)));
@@ -75,6 +87,7 @@ export function GamesProvider({ children }: { children: ReactNode }) {
   const value = useMemo<GamesContextValue>(
     () => ({
       loaded,
+      storageProblem,
       games,
       customSystems,
       getGame: (id) => games.find((g) => g.id === id),
@@ -102,7 +115,7 @@ export function GamesProvider({ children }: { children: ReactNode }) {
         return result;
       },
     }),
-    [games, customSystems, loaded, mutateGame],
+    [games, customSystems, loaded, storageProblem, mutateGame],
   );
 
   return <GamesContext.Provider value={value}>{children}</GamesContext.Provider>;

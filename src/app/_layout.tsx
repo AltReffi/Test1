@@ -1,6 +1,7 @@
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { GamesProvider } from "@/game/store";
+import { StorageWarning } from "@/ui/StorageWarning";
 import { useTheme } from "@/ui/theme";
 
 export default function RootLayout() {
@@ -30,6 +31,7 @@ export default function RootLayout() {
         <Stack.Screen name="game/[id]/rules" options={{ title: "Regler for spillet", presentation: "modal" }} />
         <Stack.Screen name="rules/[id]" options={{ title: "Regelsæt", presentation: "modal" }} />
       </Stack>
+      <StorageWarning />
     </GamesProvider>
   );
 }
