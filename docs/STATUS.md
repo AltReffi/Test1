@@ -1,6 +1,6 @@
 # Status og overdragelse
 
-Senest opdateret: 23. december 2026. Alt arbejde ligger på `main`. Webappen er ikke udgivet igen siden de sidste rettelser. Læs denne fil først i en ny session.
+Senest opdateret: 23. december 2026. Alt arbejde ligger på `main`. Webappen er udgivet med de sidste rettelser. Læs denne fil først i en ny session.
 
 Skifter du fra skyen til din Mac, så se [HANDOFF-MAC.md](HANDOFF-MAC.md).
 

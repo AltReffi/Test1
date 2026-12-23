@@ -3,29 +3,25 @@
 ## Det skal du selv gøre
 Tag punkterne i rækkefølge.
 
-1. **Udgiv webappen igen.** Den nuværende udgave kan gemme en runde to gange, hvis siden genindlæses midt i en runde. Det er rettet efter dette:
-   ```bash
-   vercel deploy --prod
-   ```
-2. **Køb Apple Developer Program** (99 $ om året), og tilmeld dig **App Store Small Business Program**, så Apple tager 15 % i stedet for 30 %. En betalt app kræver også, at du accepterer aftalen om betalte apps og udfylder bank- og skatteoplysninger i App Store Connect.
-3. **Log ind i EAS, og knyt projektet** til din Expo-konto. `init` skriver et `projectId` i `app.json`, som skal committes:
+1. **Køb Apple Developer Program** (99 $ om året), og tilmeld dig **App Store Small Business Program**, så Apple tager 15 % i stedet for 30 %. En betalt app kræver også, at du accepterer aftalen om betalte apps og udfylder bank- og skatteoplysninger i App Store Connect.
+2. **Log ind i EAS, og knyt projektet** til din Expo-konto. `init` skriver et `projectId` i `app.json`, som skal committes:
    ```bash
    npx eas-cli@latest login
    ```
    ```bash
    npx eas-cli@latest init
    ```
-4. **Byg.** EAS spørger efter dit Apple-login og laver certifikaterne:
+3. **Byg.** EAS spørger efter dit Apple-login og laver certifikaterne:
    ```bash
    npx eas-cli@latest build --platform ios --profile production
    ```
-5. **Send bygget til App Store Connect.** Første gang opretter EAS appen og spørger om navn og sprog. Skriv bagefter appens `ascAppId` under `submit.production.ios` i `eas.json`:
+4. **Send bygget til App Store Connect.** Første gang opretter EAS appen og spørger om navn og sprog. Skriv bagefter appens `ascAppId` under `submit.production.ios` i `eas.json`:
    ```bash
    npx eas-cli@latest submit --platform ios --latest
    ```
-6. **Test i TestFlight** ved et rigtigt bord. Se især på det, der ikke kan prøves uden et rigtigt build: "Gem billede" i Fotos, splash, danske systemtekster, diktering på dansk og VoiceOver.
-7. **Udfyld App Store Connect** med [tekster.md](tekster.md) og billederne i `skaermbilleder/`: de fem `6,3-*` og de fem `6,9-*` i hver sin størrelse. Pris 29 kr., og "Data indsamles ikke".
-8. **Send til gennemgang.**
+5. **Test i TestFlight** ved et rigtigt bord. Se især på det, der ikke kan prøves uden et rigtigt build: "Gem billede" i Fotos, splash, danske systemtekster, diktering på dansk og VoiceOver.
+6. **Udfyld App Store Connect** med [tekster.md](tekster.md) og billederne i `skaermbilleder/`: de fem `6,3-*` og de fem `6,9-*` i hver sin størrelse. Pris 29 kr., og "Data indsamles ikke".
+7. **Send til gennemgang.**
 
 ## Besluttet
 - [x] **Bundle ID:** `dk.whistregnskab.app` (godkendt). Det kan **ikke ændres**, når appen er oprettet i App Store Connect.
