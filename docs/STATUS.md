@@ -102,7 +102,7 @@ Demodata: `node scripts/demo-backup.js > demo.json`, og hent filen under Backup.
 Browsertest: start `npx expo start --web --port 8081` og kør Playwright med `devices['iPhone 13']`.
 
 ## Faldgruber
-- **`minimumFontScale` overholdes ikke på iPhone** (Expo SDK 58): lange tekster med `adjustsFontSizeToFit` bliver mikroskopiske. Brug kun `oneLine` til korte, faste tekster og tal. Spillernavne har i stedet `maxFontSizeMultiplier` og "…".
+- **Lange tekster med `adjustsFontSizeToFit`:** et langt spillernavn blev ulæseligt småt på iPhone trods `minimumFontScale={0.6}` (set én gang i Expo SDK 58). Brug kun `oneLine` til korte, faste tekster og tal. Spillernavne har i stedet `maxFontSizeMultiplier` og "…".
 - **Skjulte skærme under modalvinduer:** skærmen bagved et modalvindue ligger stadig skjult i DOM'en på web. Brug `:visible` eller `getByRole`, når du vælger elementer i Playwright.
 - **Lint (`react-hooks`):**
   - forbyder `Date.now()` under render. Læg det i model-funktioner.
