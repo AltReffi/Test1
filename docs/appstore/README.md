@@ -3,7 +3,7 @@
 ## Det skal du selv gøre
 Tag punkterne i rækkefølge.
 
-1. **Gennemse og flet** grenen `whist-klar-til-app-store` til `main`, og push. Den indeholder også `fix/gemmefejl-advarsel`.
+1. **Gennemse og flet** grenen `claude/whist-klar-til-app-store-951b1a` til `main`, og push. Den indeholder også `whist-klar-til-app-store` og `fix/gemmefejl-advarsel`.
 2. **Udgiv webappen igen.** Slet og fortryd virker først på whist-regnskab.vercel.app efter dette:
    ```bash
    vercel deploy --prod
@@ -20,11 +20,7 @@ Tag punkterne i rækkefølge.
    ```bash
    npx eas-cli@latest init
    ```
-6. **Byg.** Opdater først de 12 pakker, `npx expo-doctor` melder om, og bed Claude teste igen bagefter:
-   ```bash
-   npx expo install --fix
-   ```
-   EAS spørger efter dit Apple-login og laver certifikaterne:
+6. **Byg.** EAS spørger efter dit Apple-login og laver certifikaterne:
    ```bash
    npx eas-cli@latest build --platform ios --profile production
    ```
@@ -33,7 +29,7 @@ Tag punkterne i rækkefølge.
    npx eas-cli@latest submit --platform ios --latest
    ```
 8. **Test i TestFlight** ved et rigtigt bord. Se især på det, der ikke kan prøves uden et rigtigt build: "Gem billede" i Fotos, splash, danske systemtekster, diktering på dansk og VoiceOver.
-9. **Udfyld App Store Connect** med [tekster.md](tekster.md) og de fem billeder i `skaermbilleder/`. Pris 29 kr., og "Data indsamles ikke".
+9. **Udfyld App Store Connect** med [tekster.md](tekster.md) og billederne i `skaermbilleder/`: de fem `6,3-*` og de fem `6,9-*` i hver sin størrelse. Pris 29 kr., og "Data indsamles ikke".
 10. **Send til gennemgang.**
 
 ## Besluttet
@@ -54,9 +50,14 @@ Tag punkterne i rækkefølge.
 | `android.package` | `dk.whistregnskab.app` | Til Google Play senere. |
 
 ## Skærmbilleder
-`skaermbilleder/6,3-*.jpg` er fem rigtige billeder fra iOS-simulatoren (iPhone 18 Pro, 1206 × 2622, lyst tema) med opdigtede demodata. Apple kræver mindst ét billede i denne størrelse (iPhone med Dynamic Island, mellem skærm). Kravene er tjekket 23. december 2026.
+Rigtige billeder fra iOS-simulatoren i lyst tema med opdigtede demodata, fem i hver størrelse:
 
-- **6,9" (1320 × 2868) er valgfrit** og er ikke taget.
+| Filer | Simulator | Størrelse |
+|---|---|---|
+| `6,3-*.jpg` | iPhone 18 Pro | 1206 × 2622 |
+| `6,9-*.jpg` | iPhone 18 Pro Max | 1320 × 2868 |
+
+- **Upload begge sæt.** Apples side (tjekket 23. december 2026) kræver 6,3" ét sted og 6,9" et andet, så begge er det sikre valg.
 - **iPhone Duo:** fra april 2027 kræver Apple også billeder til den, når appen bygges med iOS 27.1 SDK eller nyere.
 
-Tag dem igen sådan: kør `node scripts/demo-backup.js > demo.json`, læg filen i Filer på simulatoren, hent den under Backup i appen, og tryk ⌘S i simulatoren.
+Tag dem igen sådan: kør `node scripts/demo-backup.js > demo.json`, læg filen i Filer på simulatoren, hent den under Backup i appen, og tryk ⌘S i simulatoren. Slå først "Tools button" fra i Expo Gos udviklermenu (stryg på kontakten; et tryk virker ikke).

@@ -1,6 +1,6 @@
 # Status og overdragelse
 
-Senest opdateret: 23. december 2026. Seneste arbejde ligger på grenen `whist-klar-til-app-store` og er ikke flettet, pushet eller udgivet. Læs denne fil først i en ny session.
+Senest opdateret: 23. december 2026. Seneste arbejde ligger på grenen `claude/whist-klar-til-app-store-951b1a` (som også indeholder `whist-klar-til-app-store`) og er ikke flettet, pushet eller udgivet. Læs denne fil først i en ny session.
 
 Skifter du fra skyen til din Mac, så se [HANDOFF-MAC.md](HANDOFF-MAC.md).
 
@@ -47,7 +47,7 @@ En dansk **pointtæller til es-makker whist** i App Store (og senere Google Play
 9. Giver: stillingstavlen og rundeskærmen viser, hvem der giver. Giveren går én plads videre efter hver runde, også ved alle pas. "Skift" flytter giveren, hvis bordet og appen er uenige (gemmes som `firstDealer`).
 10. Backup og gendannelse (`/backup`, link nederst på forsiden): alle spil og egne regelsæt gemmes som JSON via dele-menuen (`expo-file-system` + `expo-sharing`). Gendannelse fletter uden at slette noget, og ved samme spil vinder den nyeste `updatedAt`. Webudgaven (`backupFile.web.ts`) downloader og vælger fil i browseren.
 11. "Del som tekst" på afregningen: stilling og evt. hvem betaler hvem som tekst via React Natives `Share` (ingen ekstra pakke). Teksten bygges i `src/game/shareText.ts`. `formatPoints` og `formatKroner` ligger i `src/scoring/` og bruger rigtigt minustegn (U+2212).
-12. App Store-forberedelse (`docs/appstore/`): `eas.json`, bundle ID og eksportoplysninger i `app.json`, butikstekster, privatlivspolitik og fem rigtige skærmbilleder (6,3") fra simulatoren. Øverst i `docs/appstore/README.md` står præcis, hvad ejeren selv skal gøre.
+12. App Store-forberedelse (`docs/appstore/`): `eas.json`, bundle ID og eksportoplysninger i `app.json`, butikstekster, privatlivspolitik og fem rigtige skærmbilleder i to størrelser (6,3" og 6,9") fra simulatoren. Øverst i `docs/appstore/README.md` står præcis, hvad ejeren selv skal gøre.
 13. App-ikon (spar es på grønt filt), Android-lag inkl. monokromt temaikon, splash (`expo-splash-screen`, grøn baggrund) og favicon. SVG-kilder i `assets/kilde/`, og `scripts/icon/build-icons.js` laver PNG'erne igen. Expo Go viser app-ikonet i stedet for splash, så splash ses først i et rigtigt build.
 14. "Fortryd runde" på stillingstavlen sletter sidste runde efter bekræftelse.
 15. "Del som billede" på afregningen (`react-native-view-shot` + `expo-sharing`, begge med i Expo Go). Deler stilling og hvem betaler hvem som PNG. Virker ikke på web.
@@ -66,6 +66,9 @@ En dansk **pointtæller til es-makker whist** i App Store (og senere Google Play
    - Web: "Ret runde" og "Regler" var tomme efter genindlæsning.
    - "Indtal" kunne miste de sidste ord og blev autorettet.
    - VoiceOver-navne på knapper og felter, og Næste-tast mellem spillernavne.
+   - Web: efter genindlæsning af rundeskærmen lukkede "Gem runde" ikke, og et ekstra tryk gemte runden to gange. `unstable_settings.anchor` i `src/app/_layout.tsx` lægger nu forsiden bagved.
+   - Stor tekst på lille iPhone: beløb i "Hvem betaler hvem" røg ud over kanten, "Point på egne meldinger" i statistikken manglede sit tal, og "GIVER" knækkede.
+   - Expo 58.1 og de øvrige pakkeopdateringer. `npx expo-doctor` melder ingen fejl.
 
 ## Vigtige beslutninger og antagelser
 - **Navn og bundle ID:** "Whist Regnskab" og `dk.whistregnskab.app` er godkendt af ejeren (3. november 2026). Bundle ID kan ikke ændres efter første upload.
@@ -82,10 +85,9 @@ En dansk **pointtæller til es-makker whist** i App Store (og senere Google Play
 - **Ikke med endnu (husregler):** kvarte, stærke, jernhånd. Ejeren har sagt, at gruppen ikke bruger dem.
 
 ## Næste skridt (forslag)
-1. **Test ved et rigtigt bord**, og ret det, der føles langsomt eller forkert. Hele appen er prøvet i browseren (de vigtigste skærme også 375 punkter bred, stillingstavlen 320) og på iPhone 18 Pro-simulatoren i Expo Go. **Ikke prøvet:** en rigtig telefon, en lille iPhone, et rigtigt build (splash, "Gem billede" i Fotos, danske systemtekster), rigtig diktering, VoiceOver slået til (kun navnene er læst) og Android.
+1. **Test ved et rigtigt bord**, og ret det, der føles langsomt eller forkert. Hele appen er prøvet i browseren (de vigtigste skærme også 375 punkter bred, stillingstavlen 320) og i Expo Go på simulatorerne iPhone 18 Pro, 18 Pro Max og SE (375 punkter, også med stor tekst og mørkt tema). **Ikke prøvet:** en rigtig telefon, et rigtigt build (splash, "Gem billede" i Fotos, danske systemtekster), rigtig diktering, VoiceOver slået til (kun navnene er læst) og Android.
 2. Bordvisning til iPad.
 3. Når udviklerkontoen er købt: følg listen øverst i `docs/appstore/README.md` (EAS Build, TestFlight, App Store Connect, Small Business Program).
-4. `npx expo-doctor` melder 12 pakker med nyere rettelser. Kør `npx expo install --fix`, og test igen, før første build.
 
 ## Sådan verificeres ændringer
 ```bash
@@ -100,6 +102,7 @@ Demodata: `node scripts/demo-backup.js > demo.json`, og hent filen under Backup.
 Browsertest: start `npx expo start --web --port 8081` og kør Playwright med `devices['iPhone 13']`.
 
 ## Faldgruber
+- **`minimumFontScale` overholdes ikke på iPhone** (Expo SDK 58): lange tekster med `adjustsFontSizeToFit` bliver mikroskopiske. Brug kun `oneLine` til korte, faste tekster og tal. Spillernavne har i stedet `maxFontSizeMultiplier` og "…".
 - **Skjulte skærme under modalvinduer:** skærmen bagved et modalvindue ligger stadig skjult i DOM'en på web. Brug `:visible` eller `getByRole`, når du vælger elementer i Playwright.
 - **Lint (`react-hooks`):**
   - forbyder `Date.now()` under render. Læg det i model-funktioner.
