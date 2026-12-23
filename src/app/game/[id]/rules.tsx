@@ -36,13 +36,13 @@ export default function GameRulesScreen() {
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         {game.rounds.length > 0 && (
           <Text style={[styles.note, { color: t.textMuted }]}>
-            Ændringer gælder hele spillet. Alle {game.rounds.length} runder regnes om.
+            Ændringer gælder hele spillet. {game.rounds.length === 1 ? "Runden" : `Alle ${game.rounds.length} runder`} regnes om.
           </Text>
         )}
         <RuleEditor value={draft} onChange={setDraft} />
         <View style={styles.saveRow}>
           <Text style={{ color: t.text, fontSize: 16, flex: 1 }}>Gem også som eget regelsæt til nye spil</Text>
-          <Switch value={alsoSave} onValueChange={setAlsoSave} trackColor={{ true: t.accent }} />
+          <Switch accessibilityLabel="Gem også som eget regelsæt til nye spil" value={alsoSave} onValueChange={setAlsoSave} trackColor={{ true: t.accent }} />
         </View>
       </ScrollView>
       <View style={[styles.footer, { borderColor: t.border, backgroundColor: t.bg }]}>

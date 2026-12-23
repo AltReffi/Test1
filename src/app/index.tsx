@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { totals } from "@/scoring";
+import { formatRounds, totals } from "@/scoring";
 import { gameSystem } from "@/game/model";
 import { useGames } from "@/game/store";
 import { Button, Points } from "@/ui/components";
@@ -36,6 +36,7 @@ export default function HomeScreen() {
         return (
           <Pressable
             key={game.id}
+            accessibilityRole="button"
             onPress={() => router.push({ pathname: "/game/[id]", params: { id: game.id } })}
             onLongPress={() => confirmDelete(game.id)}
             style={({ pressed }) => [styles.card, { backgroundColor: t.surface, borderColor: t.border, opacity: pressed ? 0.7 : 1 }]}
@@ -43,7 +44,7 @@ export default function HomeScreen() {
             <View style={styles.cardHeader}>
               <Text style={[styles.cardTitle, { color: t.text }]}>{date}</Text>
               <Text style={{ color: t.textMuted }}>
-                {game.rounds.length} runder · {system.name}
+                {formatRounds(game.rounds.length)} · {system.name}
               </Text>
             </View>
             <View style={styles.scoreRow}>

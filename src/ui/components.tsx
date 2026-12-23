@@ -7,7 +7,7 @@ export function Section({ title, children, right }: { title: string; children: R
   return (
     <View style={styles.section}>
       <View style={styles.sectionHeader}>
-        <Text style={[styles.sectionTitle, { color: t.textMuted }]}>{title}</Text>
+        <Text accessibilityRole="header" style={[styles.sectionTitle, { color: t.textMuted }]}>{title}</Text>
         {right}
       </View>
       {children}
@@ -52,8 +52,11 @@ export function Chip({
   disabled,
   wide,
   compact,
+  accessibilityLabel,
 }: {
   label: string;
+  /** Fuldt navn til VoiceOver, når samme tekst står på flere knapper, fx "9 stik" og "Melding 9". */
+  accessibilityLabel?: string;
   selected?: boolean;
   onPress: () => void;
   disabled?: boolean;
@@ -65,6 +68,7 @@ export function Chip({
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
       accessibilityState={{ selected: !!selected, disabled: !!disabled }}
       onPress={onPress}
       disabled={disabled}

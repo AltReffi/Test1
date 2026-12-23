@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ScrollView, StyleSheet, Text } from "react-native";
+import { formatRounds } from "@/scoring";
 import { backupFileName, createBackup, describeMerge, parseBackup } from "@/game/backup";
 import { pickBackupFile, shareBackupFile } from "@/game/backupFile";
 import { useGames } from "@/game/store";
@@ -57,7 +58,7 @@ export default function BackupScreen() {
           historikken ikke forsvinder, hvis appen slettes eller du skifter telefon.
         </Text>
         <Text style={[styles.help, { color: t.textMuted }]}>
-          {games.length} spil · {roundCount} runder · {customSystems.length} egne regelsæt
+          {games.length} spil · {formatRounds(roundCount)} · {customSystems.length} egne regelsæt
         </Text>
         <Button label="Gem backup" onPress={exportBackup} disabled={busy} />
       </Section>

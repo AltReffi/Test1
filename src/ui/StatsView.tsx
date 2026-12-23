@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from "react-native";
-import { formatKroner } from "@/scoring";
+import { formatKroner, formatRounds } from "@/scoring";
 import { percent, type PairStats, type PlayerStats, type StatsResult } from "@/game/stats";
 import { Points, Section } from "./components";
 import { formatPoints, useTheme } from "./theme";
@@ -56,11 +56,11 @@ function PlayerCard({ s, pairs, showGames }: { s: PlayerStats; pairs: PairStats[
         <Text style={[styles.cardName, { color: t.text }]}>{s.name}</Text>
         <Text style={{ color: t.textMuted }}>
           {showGames ? `${s.games} spil · ` : ""}
-          {s.rounds} runder
+          {formatRounds(s.rounds)}
         </Text>
       </View>
       {rows.map(([label, value]) => (
-        <View key={label} style={styles.kv}>
+        <View key={label} accessible style={styles.kv}>
           <Text style={{ color: t.textMuted, fontSize: 15 }}>{label}</Text>
           <Text style={{ color: t.text, fontSize: 15, fontVariant: ["tabular-nums"], flexShrink: 1, textAlign: "right" }}>{value}</Text>
         </View>
@@ -94,7 +94,7 @@ export function StatsView({ stats, showStanding }: { stats: StatsResult; showSta
       {showStanding && (
         <Section title="Samlet stilling">
           {ps.map((s, i) => (
-            <View key={s.key} style={[styles.row, { borderColor: t.border }]}>
+            <View key={s.key} accessible style={[styles.row, { borderColor: t.border }]}>
               <View style={{ flex: 1 }}>
                 <Text style={[styles.rowName, { color: t.text }]}>
                   {i + 1}. {s.name}
@@ -115,7 +115,7 @@ export function StatsView({ stats, showStanding }: { stats: StatsResult; showSta
       {records.length > 0 && (
         <Section title="Rekorder">
           {records.map(([label, value]) => (
-            <View key={label} style={[styles.row, { borderColor: t.border }]}>
+            <View key={label} accessible style={[styles.row, { borderColor: t.border }]}>
               <Text style={{ color: t.textMuted, fontSize: 15, flex: 1 }}>{label}</Text>
               <Text style={{ color: t.text, fontSize: 15, fontWeight: "600", fontVariant: ["tabular-nums"], flexShrink: 1, textAlign: "right" }}>{value}</Text>
             </View>
@@ -126,7 +126,7 @@ export function StatsView({ stats, showStanding }: { stats: StatsResult; showSta
       {stats.pairs.length > 0 && (
         <Section title="Makkerpar">
           {stats.pairs.slice(0, 6).map((p) => (
-            <View key={p.keys.join("|")} style={[styles.row, { borderColor: t.border }]}>
+            <View key={p.keys.join("|")} accessible style={[styles.row, { borderColor: t.border }]}>
               <View style={{ flex: 1 }}>
                 <Text style={[styles.rowName, { color: t.text }]}>
                   {p.names[0]} & {p.names[1]}

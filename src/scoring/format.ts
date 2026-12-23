@@ -5,3 +5,6 @@ export function formatPoints(n: number): string {
   // Rigtigt minustegn (U+2212) er lige så bredt som plus og står tættere på tallet.
   return rounded > 0 ? `+${s}` : s.replace(/^-/, "−");
 }
+
+/** "1 runde", ellers "20 runder". */
+export const formatRounds = (n: number) => `${n} ${n === 1 ? "runde" : "runder"}`;

@@ -42,6 +42,7 @@ function PlayerRow({ p, duplicate }: { p: KnownPlayer; duplicate: boolean }) {
       ) : (
         <View style={{ gap: 8 }}>
           <TextInput
+            accessibilityLabel={`Nyt navn til ${p.name}`}
             value={draft}
             onChangeText={setDraft}
             autoFocus
@@ -68,7 +69,7 @@ export default function PlayersScreen() {
   const known = knownPlayers(games);
 
   return (
-    <ScrollView contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled" contentContainerStyle={styles.container}>
+    <ScrollView automaticallyAdjustKeyboardInsets contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled" contentContainerStyle={styles.container}>
       <Text style={[styles.help, { color: t.textMuted }]}>Et nyt navn gælder i alle spil, også de gamle. Point og statistik følger med.</Text>
       {known.map((p) => (
         <PlayerRow key={p.id} p={p} duplicate={playersNamed(known, p.name).length > 1} />

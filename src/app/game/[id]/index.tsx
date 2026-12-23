@@ -1,5 +1,5 @@
 import { Stack, router, useLocalSearchParams } from "expo-router";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { describeRound, firstDealerFor, gameSystem, nextDealer, roundsWithRunningTotals } from "@/game/model";
 import { useGames } from "@/game/store";
 import { Button, Points } from "@/ui/components";
@@ -42,7 +42,8 @@ export default function GameScreen() {
         options={{
           title: system.name,
           headerRight: () => (
-            <View style={{ flexDirection: "row", gap: 18 }}>
+            // På web går sidehovedet helt ud til kanten. På iPhone sørger systemet selv for luft.
+            <View style={{ flexDirection: "row", gap: 18, marginRight: Platform.OS === "web" ? 16 : 0 }}>
               <Pressable
                 accessibilityRole="button"
                 hitSlop={12}
@@ -64,7 +65,7 @@ export default function GameScreen() {
       <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.container}>
         <View style={[styles.totals, { backgroundColor: t.surface, borderColor: t.border }]}>
           {game.players.map((p) => (
-            <View key={p} style={styles.totalCell}>
+            <View key={p} accessible style={styles.totalCell}>
               <Text numberOfLines={1} style={[styles.name, { color: t.text }]}>
                 {p}
               </Text>
@@ -100,6 +101,7 @@ export default function GameScreen() {
           .map(({ round, deltas, index }) => (
             <Pressable
               key={index}
+              accessibilityRole="button"
               onPress={() => router.push({ pathname: "/game/[id]/round", params: { id: game.id, index: String(index) } })}
               style={({ pressed }) => [styles.row, { borderColor: t.border, opacity: pressed ? 0.6 : 1 }]}
             >

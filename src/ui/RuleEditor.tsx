@@ -15,7 +15,7 @@ function parseNumber(text: string): number {
 const formatNumber = (n: number) => (Number.isFinite(n) ? String(n).replace(".", ",") : "");
 
 /** Talfelt der accepterer dansk komma og først melder værdien videre, når den kan læses. */
-function NumberInput({ value, onChange, highlight, compact }: { value: number; onChange: (n: number) => void; highlight?: boolean; compact?: boolean }) {
+function NumberInput({ label, value, onChange, highlight, compact }: { label: string; value: number; onChange: (n: number) => void; highlight?: boolean; compact?: boolean }) {
   const t = useTheme();
   const [text, setText] = useState(formatNumber(value));
   const [prevValue, setPrevValue] = useState(value);
@@ -29,6 +29,7 @@ function NumberInput({ value, onChange, highlight, compact }: { value: number; o
   const invalid = !Number.isFinite(parseNumber(text));
   return (
     <TextInput
+      accessibilityLabel={label}
       value={text}
       onChangeText={(v) => {
         setText(v);
@@ -58,7 +59,7 @@ function NumberField({ label, value, onChange, help }: { label: string; value: n
         <Text style={{ color: t.text, fontSize: 16 }}>{label}</Text>
         {help && <Text style={{ color: t.textMuted, fontSize: 13 }}>{help}</Text>}
       </View>
-      <NumberInput value={value} onChange={onChange} />
+      <NumberInput label={label} value={value} onChange={onChange} />
     </View>
   );
 }
@@ -104,7 +105,7 @@ function PointTable({ system, onChange }: { system: ScoringSystem; onChange: (s:
           <View key={level} style={[styles.tableRow, { borderColor: t.border, alignItems: "center" }]}>
             <Text style={[...cell, styles.first, { fontWeight: "600" }]}>{level}</Text>
             <View style={{ flex: 1, alignItems: "flex-end" }}>
-              <NumberInput value={own ?? formula(level)} onChange={(n) => setLevel(level, n)} highlight={own !== undefined} compact />
+              <NumberInput label={`Værdi af melding ${level}`} value={own ?? formula(level)} onChange={(n) => setLevel(level, n)} highlight={own !== undefined} compact />
             </View>
             <Text style={cell}>{safe(pahaeng(level), level)}</Text>
             <Text style={cell}>{safe({ level, pahaeng: "ingen" }, level - 1)}</Text>
@@ -133,6 +134,7 @@ export function RuleEditor({ value, onChange }: { value: ScoringSystem; onChange
     <View>
       <Section title="Navn">
         <TextInput
+          accessibilityLabel="Regelsættets navn"
           value={value.name}
           onChangeText={(name) => set({ name })}
           placeholder="Fx Klubbens regler"
@@ -175,7 +177,7 @@ export function RuleEditor({ value, onChange }: { value: ScoringSystem; onChange
           const v = value.sol[kind];
           return (
             <View key={kind} style={styles.solRow}>
-              <Switch value={v !== null} onValueChange={(on) => setSol(kind, on ? 50 : null)} trackColor={{ true: t.accent }} />
+              <Switch accessibilityLabel={`Brug ${SOL_LABELS[kind].toLowerCase()}`} value={v !== null} onValueChange={(on) => setSol(kind, on ? 50 : null)} trackColor={{ true: t.accent }} />
               <View style={{ flex: 1 }}>
                 {v === null ? (
                   <Text style={{ color: t.textMuted, fontSize: 16, paddingVertical: 12 }}>{SOL_LABELS[kind]} (bruges ikke)</Text>

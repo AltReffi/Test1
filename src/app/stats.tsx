@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ScrollView, StyleSheet, Text } from "react-native";
+import { formatRounds } from "@/scoring";
 import { computeStats, periodStart, type Period } from "@/game/stats";
 import { useGames } from "@/game/store";
 import { Chip, ChipRow } from "@/ui/components";
@@ -31,7 +32,7 @@ export default function StatsScreen() {
       ) : (
         <>
           <Text style={[styles.summary, { color: t.textMuted }]}>
-            {stats.games} spil · {stats.rounds} runder
+            {stats.games} spil · {formatRounds(stats.rounds)}
           </Text>
           <StatsView stats={stats} showStanding />
         </>

@@ -1,5 +1,6 @@
 import { useLocalSearchParams } from "expo-router";
 import { ScrollView, StyleSheet, Text } from "react-native";
+import { formatRounds } from "@/scoring";
 import { computeStats } from "@/game/stats";
 import { useGames } from "@/game/store";
 import { StatsView } from "@/ui/StatsView";
@@ -17,7 +18,7 @@ export default function GameStatsScreen() {
 
   return (
     <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.container}>
-      <Text style={[styles.summary, { color: t.textMuted }]}>{game.rounds.length} runder i dette spil</Text>
+      <Text style={[styles.summary, { color: t.textMuted }]}>{formatRounds(game.rounds.length)} i dette spil</Text>
       <StatsView stats={computeStats([game])} showStanding={false} />
     </ScrollView>
   );

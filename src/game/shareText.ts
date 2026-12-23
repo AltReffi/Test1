@@ -1,4 +1,4 @@
-import { formatKroner, formatPoints, settle, totals } from "@/scoring";
+import { formatKroner, formatPoints, formatRounds, settle, totals } from "@/scoring";
 import { gameSystem, stakeLabel, stakeOere, type Game } from "./model";
 
 /**
@@ -11,7 +11,7 @@ export function resultText(game: Game): string {
   const ranked = [...game.players].sort((a, b) => (score[b] ?? 0) - (score[a] ?? 0));
   const stake = stakeOere(game);
   const date = new Date(game.createdAt).toLocaleDateString("da-DK", { day: "numeric", month: "long", year: "numeric" });
-  const rounds = game.rounds.length === 1 ? "1 runde" : `${game.rounds.length} runder`;
+  const rounds = formatRounds(game.rounds.length);
 
   const lines = [`Whist ${date}`, `${system.name} · ${rounds}`, ""];
   ranked.forEach((p, i) => {

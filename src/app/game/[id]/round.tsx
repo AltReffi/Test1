@@ -127,6 +127,7 @@ export default function RoundScreen() {
               </>
             )}
             <TextInput
+              accessibilityLabel="Indtal runde"
               value={speech}
               onChangeText={setSpeech}
               onSubmitEditing={submitSpeech}
@@ -150,6 +151,7 @@ export default function RoundScreen() {
                   <Chip
                     key={p}
                     label={p}
+                    accessibilityLabel={`Melder ${p}`}
                     selected={draft.bidder === p}
                     onPress={() => update({ bidder: p, partner: draft.partner === p ? null : draft.partner })}
                   />
@@ -160,7 +162,7 @@ export default function RoundScreen() {
             <Section title="Melding">
               <ChipGrid columns={LEVELS.length}>
                 {LEVELS.map((l) => (
-                  <Chip key={l} label={String(l)} selected={draft.level === l} onPress={() => update({ level: l })} compact />
+                  <Chip key={l} label={String(l)} accessibilityLabel={`Melding ${l}`} selected={draft.level === l} onPress={() => update({ level: l })} compact />
                 ))}
               </ChipGrid>
               <View style={{ height: 6 }} />
@@ -202,7 +204,7 @@ export default function RoundScreen() {
                 <Section title="Antal vip">
                   <ChipRow>
                     {[0, 1, 2, 3].map((v) => (
-                      <Chip key={v} label={String(v)} selected={draft.vips === v} onPress={() => update({ vips: v })} />
+                      <Chip key={v} label={String(v)} accessibilityLabel={`${v} vip`} selected={draft.vips === v} onPress={() => update({ vips: v })} />
                     ))}
                   </ChipRow>
                 </Section>
@@ -221,7 +223,7 @@ export default function RoundScreen() {
                 {seated
                   .filter((p) => p !== draft.bidder)
                   .map((p) => (
-                    <Chip key={p} label={p} selected={draft.partner === p} onPress={() => choosePartner(p)} />
+                    <Chip key={p} label={p} accessibilityLabel={`Makker ${p}`} selected={draft.partner === p} onPress={() => choosePartner(p)} />
                   ))}
                 <Chip label="Selvmakker" selected={draft.partner === "self"} onPress={() => choosePartner("self")} />
               </ChipRow>
@@ -230,7 +232,7 @@ export default function RoundScreen() {
             <Section title="Stik taget af melderens side">
               <ChipGrid columns={7}>
                 {TRICKS.map((n) => (
-                  <Chip key={n} label={String(n)} selected={draft.tricks === n} onPress={() => update({ tricks: n })} compact />
+                  <Chip key={n} label={String(n)} accessibilityLabel={`${n} stik`} selected={draft.tricks === n} onPress={() => update({ tricks: n })} compact />
                 ))}
               </ChipGrid>
             </Section>
@@ -247,15 +249,15 @@ export default function RoundScreen() {
               <Section key={p} title={p}>
                 <ChipRow>
                   {SOL_KINDS.filter((k) => system.sol[k] !== null).map((k) => (
-                    <Chip key={k} label={SOL_LABELS[k]} selected={sol?.kind === k} onPress={() => setSol(p, sol?.kind === k ? null : k)} />
+                    <Chip key={k} label={SOL_LABELS[k]} accessibilityLabel={`${p}, ${SOL_LABELS[k].toLowerCase()}`} selected={sol?.kind === k} onPress={() => setSol(p, sol?.kind === k ? null : k)} />
                   ))}
                 </ChipRow>
                 {sol && (
                   <>
                     <View style={{ height: 8 }} />
                     <ChipRow>
-                      <Chip label="Gik hjem" selected={sol.success} onPress={() => update({ sols: { ...draft.sols, [p]: { ...sol, success: true } } })} wide />
-                      <Chip label="Væltet" selected={!sol.success} onPress={() => update({ sols: { ...draft.sols, [p]: { ...sol, success: false } } })} wide />
+                      <Chip label="Gik hjem" accessibilityLabel={`${p}, gik hjem`} selected={sol.success} onPress={() => update({ sols: { ...draft.sols, [p]: { ...sol, success: true } } })} wide />
+                      <Chip label="Væltet" accessibilityLabel={`${p}, væltet`} selected={!sol.success} onPress={() => update({ sols: { ...draft.sols, [p]: { ...sol, success: false } } })} wide />
                     </ChipRow>
                   </>
                 )}
@@ -268,7 +270,7 @@ export default function RoundScreen() {
         {preview ? (
           <View style={styles.preview}>
             {game.players.map((p) => (
-              <View key={p} style={styles.previewCell}>
+              <View key={p} accessible style={styles.previewCell}>
                 <Text numberOfLines={1} style={{ color: t.textMuted, fontSize: 12 }}>
                   {p}
                 </Text>

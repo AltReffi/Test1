@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputInstance } from "react-native";
 import { DEFAULT_SYSTEM, PRESET_SYSTEMS } from "@/scoring";
 import { PLAYER_COUNT, createNewGame, summarizeSystem, validatePlayers } from "@/game/model";
 import { knownPlayers, playersNamed, type KnownPlayer } from "@/game/players";
@@ -36,6 +36,7 @@ export default function NewGameScreen() {
   const chosenIds = ids.filter((id): id is string => id !== null);
   const error = validatePlayers(names) ?? (new Set(chosenIds).size !== chosenIds.length ? "Samme spiller er valgt to gange." : null);
 
+  const inputs = useRef<(TextInputInstance | null)[]>([]);
   const setSlot = (i: number, name: string, choice?: string) => {
     setNames((prev) => prev.map((n, j) => (j === i ? name : n)));
     setChoices((prev) => prev.map((c, j) => (j === i ? choice : c)));
@@ -54,19 +55,25 @@ export default function NewGameScreen() {
   };
 
   return (
-    <ScrollView contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled" contentContainerStyle={styles.container}>
+    <ScrollView automaticallyAdjustKeyboardInsets contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled" contentContainerStyle={styles.container}>
       <Section title="Spillere">
         <View style={{ gap: 8 }}>
           {names.map((name, i) => (
             <View key={i} style={{ gap: 6 }}>
               <TextInput
+                ref={(el) => {
+                  inputs.current[i] = el;
+                }}
+                accessibilityLabel={`Spiller ${i + 1}`}
                 value={name}
                 onChangeText={(v) => setSlot(i, v)}
                 placeholder={`Spiller ${i + 1}`}
                 placeholderTextColor={t.textMuted}
                 autoCapitalize="words"
                 autoCorrect={false}
-                returnKeyType="next"
+                returnKeyType={i < PLAYER_COUNT - 1 ? "next" : "done"}
+                submitBehavior={i < PLAYER_COUNT - 1 ? "submit" : "blurAndSubmit"}
+                onSubmitEditing={() => inputs.current[i + 1]?.focus()}
                 style={[styles.input, { color: t.text, backgroundColor: t.surface, borderColor: t.border }]}
               />
               {matches[i]!.length === 1 && (

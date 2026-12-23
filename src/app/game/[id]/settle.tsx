@@ -3,7 +3,7 @@ import * as Sharing from "expo-sharing";
 import { useRef, useState, type ComponentRef } from "react";
 import { ScrollView, Share, StyleSheet, Text, View } from "react-native";
 import { captureRef } from "react-native-view-shot";
-import { formatKroner, settle, totals } from "@/scoring";
+import { formatKroner, formatRounds, settle, totals } from "@/scoring";
 import { gameSystem, stakeLabel, stakeOere } from "@/game/model";
 import { resultText } from "@/game/shareText";
 import { useGames } from "@/game/store";
@@ -53,13 +53,13 @@ export default function SettleScreen() {
 
       {/* Det, der deles som billede. Baggrunden sættes, så billedet ikke bliver gennemsigtigt. */}
       <View ref={resultRef} collapsable={false} style={{ backgroundColor: t.bg, paddingHorizontal: 4 }}>
-        <Text style={[styles.help, { color: t.textMuted }]}>
+        <Text style={[styles.help, { marginBottom: 14,  color: t.textMuted }]}>
           {gameSystem(game).name} · {new Date(game.createdAt).toLocaleDateString("da-DK", { day: "numeric", month: "long", year: "numeric" })} ·{" "}
-          {game.rounds.length} runder
+          {formatRounds(game.rounds.length)}
         </Text>
         <Section title="Stilling">
           {ranked.map((p, i) => (
-            <View key={p} style={[styles.row, { borderColor: t.border }]}>
+            <View key={p} accessible style={[styles.row, { borderColor: t.border }]}>
               <Text style={[styles.name, { color: t.text }]}>
                 {i + 1}. {p}
               </Text>
@@ -77,7 +77,7 @@ export default function SettleScreen() {
               <Text style={{ color: t.textMuted }}>Ingen skylder noget.</Text>
             ) : (
               transfers.map((tr, i) => (
-                <View key={i} style={[styles.row, { borderColor: t.border }]}>
+                <View key={i} accessible style={[styles.row, { borderColor: t.border }]}>
                   <Text style={[styles.name, { color: t.text }]}>
                     {tr.from} → {tr.to}
                   </Text>
