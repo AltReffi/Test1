@@ -1,5 +1,5 @@
-import type { ScoringSystem } from "@/scoring";
-import { PLAYER_COUNT, type Game } from "./model";
+import { totals, validateSystem, type ScoringSystem } from "@/scoring";
+import { PLAYER_COUNT, SOL_LABELS, gameSystem, type Game } from "./model";
 
 /** Kendetegn i backupfilen, så vi kan genkende den igen. */
 export const BACKUP_APP = "whist-regnskab";
@@ -26,22 +26,45 @@ export function backupFileName(now: number): string {
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
-function isGame(v: unknown): v is Game {
+function isSystem(v: unknown): v is ScoringSystem {
+  if (!isObject(v) || typeof v.id !== "string" || typeof v.name !== "string" || !isObject(v.sol)) return false;
+  const sol = v.sol;
   return (
-    isObject(v) &&
-    typeof v.id === "string" &&
-    typeof v.createdAt === "number" &&
-    Array.isArray(v.players) &&
-    v.players.length === PLAYER_COUNT &&
-    v.players.every((p) => typeof p === "string") &&
-    typeof v.systemId === "string" &&
-    Array.isArray(v.rounds) &&
-    v.rounds.every((r) => isObject(r) && typeof r.type === "string")
+    Object.keys(SOL_LABELS).every((kind) => sol[kind] === null || typeof sol[kind] === "number") &&
+    (v.pahaengMode === "single" || v.pahaengMode === "perDoubling") &&
+    (v.lossMode === "flat" || v.lossMode === "perUndertrick") &&
+    validateSystem(v as unknown as ScoringSystem) === null
   );
 }
 
-function isSystem(v: unknown): v is ScoringSystem {
-  return isObject(v) && typeof v.id === "string" && typeof v.name === "string" && typeof v.baseRate === "number" && isObject(v.sol);
+const isOptional = (v: unknown, type: "string" | "number" | "boolean") => v === undefined || typeof v === type;
+
+function isGame(v: unknown): v is Game {
+  if (
+    !isObject(v) ||
+    typeof v.id !== "string" ||
+    typeof v.createdAt !== "number" ||
+    !isOptional(v.updatedAt, "number") ||
+    !Array.isArray(v.players) ||
+    v.players.length !== PLAYER_COUNT ||
+    !v.players.every((p) => typeof p === "string") ||
+    !(v.playerIds === undefined || (Array.isArray(v.playerIds) && v.playerIds.every((p) => typeof p === "string"))) ||
+    typeof v.systemId !== "string" ||
+    !(v.system === undefined || isSystem(v.system)) ||
+    typeof v.oerePerPoint !== "number" ||
+    !isOptional(v.moneyEnabled, "boolean") ||
+    !(v.firstDealer === undefined || Number.isInteger(v.firstDealer)) ||
+    !Array.isArray(v.rounds)
+  ) {
+    return false;
+  }
+  // Samme beregning som forsiden: fejler den her, ville den også få appen til at gå ned efter indlæsningen.
+  const game = v as unknown as Game;
+  try {
+    return Object.values(totals(gameSystem(game), game.players, game.rounds)).every(Number.isFinite);
+  } catch {
+    return false;
+  }
 }
 
 export type ParseResult = { ok: true; backup: Backup } | { ok: false; error: string };

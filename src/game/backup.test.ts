@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { WHIST_DK, customizeSystem } from "@/scoring";
+import { PRESET_SYSTEMS, WHIST_DK, customizeSystem } from "@/scoring";
 import { backupFileName, createBackup, describeMerge, mergeBackup, parseBackup } from "./backup";
 import { createNewGame, firstDealerFor, nextDealer, type Game } from "./model";
 
@@ -39,6 +39,51 @@ describe("backup", () => {
     expect(parseBackup(JSON.stringify({ app: "whist-regnskab", version: 1, games: [{ id: "x" }] })).ok).toBe(false);
     const future = parseBackup(JSON.stringify({ app: "whist-regnskab", version: 99, games: [] }));
     expect(future.ok === false && future.error).toMatch(/nyere version/);
+  });
+
+  it("accepterer gyldige spil i alle regelsæt, også ældre spil uden de nyeste felter", () => {
+    const seated = pass.seated;
+    const rounds: Game["rounds"] = [
+      { type: "trump", seated, bidder: "Anna", partner: null, bid: { level: 9, pahaeng: "vip", vips: 2 }, tricks: 10 },
+      { type: "trump", seated, bidder: "Bo", partner: "Carl", bid: { level: 8, pahaeng: "ingen" }, tricks: 6 },
+      { type: "sol", seated, sols: [{ player: "Dorte", kind: "sol", success: false }] },
+      pass,
+    ];
+    const own = customizeSystem(WHIST_DK, { levelValues: { 7: 15 }, sol: { renSol: null } });
+    for (const system of [...PRESET_SYSTEMS, own]) {
+      const g = { ...createNewGame(four, system, money), rounds };
+      expect(parseBackup(JSON.stringify(createBackup([g], [system], 0))).ok).toBe(true);
+    }
+    const old = { id: "x", createdAt: 1, updatedAt: 1, players: four, systemId: "whist-dk", oerePerPoint: 0, rounds };
+    expect(parseBackup(JSON.stringify(createBackup([old], [], 0))).ok).toBe(true);
+  });
+
+  it("afviser spil, der ikke kan beregnes", () => {
+    const seated = four;
+    const trump = { type: "trump", seated, bidder: "Anna", partner: "Bo", bid: { level: 8, pahaeng: "ingen" }, tricks: 8 };
+    const sol = { type: "sol", seated, sols: [{ player: "Anna", kind: "sol", success: true }] };
+    const parse = (patch: object) => parseBackup(JSON.stringify(createBackup([{ ...game("a", 1), ...patch }], [], 0))).ok;
+    expect(parse({ rounds: [trump, sol] })).toBe(true);
+
+    const badRounds: object[] = [
+      { type: "trump" },
+      { type: "ukendt", seated },
+      { type: "sol", seated },
+      { ...sol, sols: [{ player: "Anna", kind: "ukendt", success: true }] },
+      { ...trump, bid: undefined },
+      { ...trump, tricks: 14 },
+      { ...trump, bidder: "Fremmed" },
+      { type: "pass", seated: ["Anna", "Bo", "Carl", "Fremmed"] },
+    ];
+    for (const r of badRounds) expect(parse({ rounds: [r] }), JSON.stringify(r)).toBe(false);
+    expect(parse({ rounds: [null] })).toBe(false);
+
+    // Spillets egen kopi af regelsættet bruges i beregningen og skal derfor også være i orden.
+    expect(parse({ system: {} })).toBe(false);
+    expect(parse({ system: { ...WHIST_DK, baseRate: "10" } })).toBe(false);
+    expect(parse({ system: { ...WHIST_DK, sol: {} } })).toBe(false);
+    expect(parse({ system: customizeSystem(WHIST_DK, { sol: { sol: null } }), rounds: [sol] })).toBe(false);
+    expect(parseBackup(JSON.stringify(createBackup([], [{ ...WHIST_DK, sol: {} } as never], 0))).ok).toBe(false);
   });
 
   it("fletter uden at slette og beholder den nyeste udgave", () => {
