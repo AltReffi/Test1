@@ -20,6 +20,10 @@ function ScreenBody({ modal, children }: { modal: boolean; children: ReactNode }
   );
 }
 
+// Genindlæses webappen midt i et spil, ligger forsiden stadig bagved. Ellers kan man ikke komme tilbage,
+// og "Gem runde" lukker ikke skærmen, så et ekstra tryk gemmer runden to gange.
+export const unstable_settings = { anchor: "index" };
+
 export default function RootLayout() {
   const t = useTheme();
   const dark = useColorScheme() === "dark";
