@@ -12,7 +12,7 @@ git clone https://github.com/AltReffi/Test1.git whist && cd whist
 ```
 
 ```bash
-git checkout claude/gallant-rubin-hje8da && npm install
+npm install
 ```
 
 ```bash
