@@ -15,7 +15,8 @@
       },
       "infoPlist": {
         "CFBundleDevelopmentRegion": "da",
-        "CFBundleLocalizations": ["da"]
+        "CFBundleLocalizations": ["da"],
+        "NSPhotoLibraryAddUsageDescription": "Bruges kun, når du selv vælger at gemme et resultat som billede i Fotos."
       }
     },
     "android": {
