@@ -1,8 +1,38 @@
 # App Store: klar til udgivelse
 
-Alt, der kan forberedes uden Apples udviklerkonto. Tekster til App Store Connect står i [tekster.md](tekster.md), privatlivspolitikken i [privatlivspolitik.md](privatlivspolitik.md) og skærmbilleder (kladder) i `skaermbilleder/`.
+## Det skal du selv gøre
+Alt andet er klar. Tag punkterne i rækkefølge.
 
-## Skal besluttes før første build
+1. **Gennemse og flet** grenen `whist-klar-til-app-store` til `main`, og push. Den indeholder også `fix/gemmefejl-advarsel`.
+2. **Udgiv webappen igen.** Slet og fortryd virker først på whist-regnskab.vercel.app efter dette:
+   ```bash
+   vercel deploy --prod
+   ```
+3. **Opdater privatlivspolitikken på nettet** (teksten er ændret 23. december 2026):
+   ```bash
+   gh gist edit 5addbfeccd0e037f622daeac9a81b320 docs/appstore/privatlivspolitik.md
+   ```
+4. **Køb Apple Developer Program** (99 $ om året), og tilmeld dig **App Store Small Business Program**, så Apple tager 15 % i stedet for 30 %. En betalt app kræver også, at du accepterer aftalen om betalte apps og udfylder bank- og skatteoplysninger i App Store Connect.
+5. **Log ind i EAS, og knyt projektet** til din Expo-konto. `init` skriver et `projectId` i `app.json`, som skal committes:
+   ```bash
+   npx eas-cli@latest login
+   ```
+   ```bash
+   npx eas-cli@latest init
+   ```
+6. **Byg.** EAS spørger efter dit Apple-login og laver certifikaterne:
+   ```bash
+   npx eas-cli@latest build --platform ios --profile production
+   ```
+7. **Send bygget til App Store Connect.** Første gang opretter EAS appen og spørger om navn og sprog. Skriv bagefter appens `ascAppId` under `submit.production.ios` i `eas.json`:
+   ```bash
+   npx eas-cli@latest submit --platform ios --latest
+   ```
+8. **Test i TestFlight** ved et rigtigt bord. Se især på det, der ikke kan prøves uden et rigtigt build: "Gem billede" i Fotos, splash, danske systemtekster, diktering på dansk og VoiceOver.
+9. **Udfyld App Store Connect** med [tekster.md](tekster.md) og de fem billeder i `skaermbilleder/`. Pris 29 kr., og "Data indsamles ikke".
+10. **Send til gennemgang.**
+
+## Besluttet
 - [x] **Bundle ID:** `dk.whistregnskab.app` (godkendt). Det kan **ikke ændres**, når appen er oprettet i App Store Connect.
 - [x] **Navn:** "Whist Regnskab" (godkendt) (højst 30 tegn). Navnet skal være ledigt i App Store. Det kan ændres senere, men kun sammen med en ny version.
 - [x] **App-ikon:** spar es på grønt filt (forslag A). Kilderne ligger i `assets/kilde/` og `scripts/icon/`.
@@ -14,38 +44,15 @@ Alt, der kan forberedes uden Apples udviklerkonto. Tekster til App Store Connect
 |---|---|---|
 | `ios.supportsTablet` | `false` | Ellers kræver Apple iPad-skærmbilleder (13"), og appen har ingen iPad-visning endnu. iPad-brugere kan stadig køre iPhone-udgaven. Sæt til `true`, når bordvisningen til iPad er lavet. |
 | `ios.config.usesNonExemptEncryption` | `false` | Appen bruger ingen kryptering ud over styresystemets egen. Så slipper man for eksportspørgsmålet ved hver upload. |
+| `ios.infoPlist` sprog | `da` | Systemets egne tekster, fx tilbage-knappen, bliver danske. |
+| `NSPhotoLibraryAddUsageDescription` | dansk tekst | Kræves af iOS, når nogen gemmer resultatet i Fotos via dele-menuen. |
 | `version` | `1.0.0` | Versionen brugerne ser. Byggenummeret styres af EAS (`appVersionSource: remote`, `autoIncrement`). |
 | `android.package` | `dk.whistregnskab.app` | Til Google Play senere. |
 
-## Når udviklerkontoen er købt
-1. Køb Apple Developer Program (99 $ om året) og tilmeld dig **App Store Small Business Program**, så Apple tager 15 % i stedet for 30 %.
-2. Log ind i EAS, og knyt projektet til din Expo-konto. `init` skriver et `projectId` ind i `app.json`:
-   ```bash
-   npx eas-cli@latest login
-   ```
-   ```bash
-   npx eas-cli@latest init
-   ```
-3. Byg til App Store. EAS spørger efter dit Apple-login og laver certifikater selv:
-   ```bash
-   npx eas-cli@latest build --platform ios --profile production
-   ```
-4. Send bygget til App Store Connect. Første gang opretter EAS appen og spørger om navn og sprog:
-   ```bash
-   npx eas-cli@latest submit --platform ios --latest
-   ```
-   Skriv bagefter appens `ascAppId` ind under `submit.production.ios` i `eas.json`, så næste upload ikke spørger igen.
-5. Test bygget i **TestFlight** ved et rigtigt bord.
-6. Udfyld App Store Connect med teksterne fra [tekster.md](tekster.md):
-   - pris: 29 kr. (vælg prisniveauet tættest på)
-   - privatlivsoplysninger: "Data indsamles ikke"
-   - aldersgrænse og kategori som beskrevet i tekster.md
-   - skærmbilleder
-7. Send til gennemgang.
-
 ## Skærmbilleder
-`skaermbilleder/` har to sæt med fem billeder i de størrelser, Apple kræver:
-- `6,9-*.jpg`: 1320 × 2868 (iPhone med Dynamic Island, stor skærm)
-- `6,3-*.jpg`: 1206 × 2622 (iPhone med Dynamic Island, mellem skærm)
+`skaermbilleder/6,3-*.jpg` er fem rigtige billeder fra iOS-simulatoren (iPhone 18 Pro, 1206 × 2622, lyst tema) med opdigtede demodata. Apple kræver mindst ét billede i denne størrelse (iPhone med Dynamic Island, mellem skærm). Kravene er tjekket 23. december 2026.
 
-De er taget fra webudgaven med demodata (genereres med `scripts/appstore-screenshots.js`). Tilbage-pilen, kontakten og sidehovedet ser lidt anderledes ud end på en iPhone. **Erstat dem med billeder fra iOS-simulatoren** (Xcode på din Mac, ⌘S i simulatoren på en iPhone 17 Pro Max og iPhone 17 Pro), når appen kan bygges.
+- **6,9" (1320 × 2868) er valgfrit** og er ikke taget.
+- **iPhone Duo:** fra april 2027 kræver Apple også billeder til den, når appen bygges med iOS 27.1 SDK eller nyere.
+
+Tag dem igen sådan: kør `node scripts/demo-backup.js > demo.json`, læg filen i Filer på simulatoren, hent den under Backup i appen, og tryk ⌘S i simulatoren.

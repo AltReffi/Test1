@@ -1,6 +1,6 @@
 # Status og overdragelse
 
-Senest opdateret: 5. december 2026. Læs denne fil først i en ny session.
+Senest opdateret: 23. december 2026. Seneste arbejde ligger på grenen `whist-klar-til-app-store` og er ikke flettet, pushet eller udgivet. Læs denne fil først i en ny session.
 
 Skifter du fra skyen til din Mac, så se [HANDOFF-MAC.md](HANDOFF-MAC.md).
 
@@ -46,8 +46,8 @@ En dansk **pointtæller til es-makker whist** i App Store (og senere Google Play
 8. Egne regelsæt i appen, som gemmes til nye spil. Regelskærmen viser øverst en pointtabel (7–13: værdi, med påhæng, ét bet), som følger med, mens man retter. Værdien for den enkelte melding kan rettes direkte i tabellen (gemmes i `levelValues`, fremhævet med fed), og påhæng, overstik og bet regnes videre fra den. "Brug grundtakst × faktor igen" fjerner rettelserne. Reglerne kan også rettes i et igangværende spil, hvorefter alle runder regnes om. Ændringer, der gør tidligere runder ugyldige, afvises.
 9. Giver: stillingstavlen og rundeskærmen viser, hvem der giver. Giveren går én plads videre efter hver runde, også ved alle pas. "Skift" flytter giveren, hvis bordet og appen er uenige (gemmes som `firstDealer`).
 10. Backup og gendannelse (`/backup`, link nederst på forsiden): alle spil og egne regelsæt gemmes som JSON via dele-menuen (`expo-file-system` + `expo-sharing`). Gendannelse fletter uden at slette noget, og ved samme spil vinder den nyeste `updatedAt`. Webudgaven (`backupFile.web.ts`) downloader og vælger fil i browseren.
-11. "Del resultat" på afregningen: stilling og evt. hvem betaler hvem som tekst via React Natives `Share` (ingen ekstra pakke). Teksten bygges i `src/game/shareText.ts`. `formatPoints` og `formatKroner` ligger i `src/scoring/` og bruger rigtigt minustegn (U+2212).
-12. App Store-forberedelse (`docs/appstore/`): `eas.json`, bundle ID og eksportoplysninger i `app.json`, butikstekster, privatlivspolitik og kladder til skærmbilleder. Tjeklisten i `docs/appstore/README.md` siger, hvad der mangler.
+11. "Del som tekst" på afregningen: stilling og evt. hvem betaler hvem som tekst via React Natives `Share` (ingen ekstra pakke). Teksten bygges i `src/game/shareText.ts`. `formatPoints` og `formatKroner` ligger i `src/scoring/` og bruger rigtigt minustegn (U+2212).
+12. App Store-forberedelse (`docs/appstore/`): `eas.json`, bundle ID og eksportoplysninger i `app.json`, butikstekster, privatlivspolitik og fem rigtige skærmbilleder (6,3") fra simulatoren. Øverst i `docs/appstore/README.md` står præcis, hvad ejeren selv skal gøre.
 13. App-ikon (spar es på grønt filt), Android-lag inkl. monokromt temaikon, splash (`expo-splash-screen`, grøn baggrund) og favicon. SVG-kilder i `assets/kilde/`, og `scripts/icon/build-icons.js` laver PNG'erne igen. Expo Go viser app-ikonet i stedet for splash, så splash ses først i et rigtigt build.
 14. "Fortryd runde" på stillingstavlen sletter sidste runde efter bekræftelse.
 15. "Del som billede" på afregningen (`react-native-view-shot` + `expo-sharing`, begge med i Expo Go). Deler stilling og hvem betaler hvem som PNG. Virker ikke på web.
@@ -57,6 +57,15 @@ En dansk **pointtæller til es-makker whist** i App Store (og senere Google Play
 18. "Indtal" på rundeskærmen (valgfrit, den klassiske indtastning er uændret): et tekstfelt, hvor man bruger tastaturets diktering, fx "Jakob 9 vip med Anna, 10 stik", "Anna sol væltet" eller "alle pas". `src/game/speech.ts` udfylder rundekladden og tåler dikteringens stavemåde af navne (Jacob/Jakob). Det forståede vises fremhævet, og man godkender med "Gem runde" eller ved at sige "godkendt". Det, der ikke blev forstået, vælger man selv.
 19. 1., 2. og 3. vip (hvilket kattekort der blev trumf) i whist.dk og Hjerteres: fordobler for hvert kort (7 vip = 20/40/80). Valgt af ejeren 5. december 2026. Ældre runder uden antal regnes som 1. vip, så deres point er uændrede. Kan også indtales ("anden vip", "3. vip").
 20. Backup på web bruger dele-menuen (`navigator.share`) på iPhone og iPad, så filen kan gemmes i Filer.
+21. Gennemgang før App Store (23. december 2026). Rettet:
+   - Slet og fortryd virkede ikke på web, fordi `Alert.alert` er tom dér. Brug altid `confirmDestructive` i `src/ui/confirm.ts`.
+   - Backupfiler med spil, der ikke kan beregnes, afvises.
+   - Den røde advarsel om gemmefejl vises også inde i modaler på iPhone.
+   - Stor tekst: tal, knapper og regeltabel skrumper i stedet for at knække eller blive klippet (`oneLine` i `src/ui/components.tsx`).
+   - Mørkt tema: topbjælkens knapper var lyse (`ThemeProvider` i `src/app/_layout.tsx`).
+   - Web: "Ret runde" og "Regler" var tomme efter genindlæsning.
+   - "Indtal" kunne miste de sidste ord og blev autorettet.
+   - VoiceOver-navne på knapper og felter, og Næste-tast mellem spillernavne.
 
 ## Vigtige beslutninger og antagelser
 - **Navn og bundle ID:** "Whist Regnskab" og `dk.whistregnskab.app` er godkendt af ejeren (3. november 2026). Bundle ID kan ikke ændres efter første upload.
@@ -73,9 +82,10 @@ En dansk **pointtæller til es-makker whist** i App Store (og senere Google Play
 - **Ikke med endnu (husregler):** kvarte, stærke, jernhånd. Ejeren har sagt, at gruppen ikke bruger dem.
 
 ## Næste skridt (forslag)
-1. **Test ved et rigtigt bord** i Expo Go og ret det, der føles langsomt eller forkert. Endnu ikke testet på telefonen: statistik i spillet, gemte spillere, omdøbning, "Fortryd runde" (bekræftelsesdialogen virker ikke på web) og "Del som billede".
+1. **Test ved et rigtigt bord**, og ret det, der føles langsomt eller forkert. Hele appen er prøvet i browseren (320 og 375 punkter bred) og på iPhone 18 Pro-simulatoren i Expo Go. **Ikke prøvet:** en rigtig telefon, et rigtigt build (splash, "Gem billede" i Fotos, danske systemtekster), rigtig diktering, VoiceOver slået til (kun navnene er læst) og Android.
 2. Bordvisning til iPad.
-3. Når udviklerkontoen er købt: følg tjeklisten i `docs/appstore/README.md` (EAS Build, TestFlight, App Store Connect, Small Business Program).
+3. Når udviklerkontoen er købt: følg listen øverst i `docs/appstore/README.md` (EAS Build, TestFlight, App Store Connect, Small Business Program).
+4. `npx expo-doctor` melder 12 pakker med nyere rettelser. Kør `npx expo install --fix`, og test igen, før første build.
 
 ## Sådan verificeres ændringer
 ```bash
@@ -85,6 +95,8 @@ npx tsc --noEmit
 npx expo lint
 npx expo-doctor
 ```
+Demodata: `node scripts/demo-backup.js > demo.json`, og hent filen under Backup.
+
 Browsertest: start `npx expo start --web --port 8081` og kør Playwright med `devices['iPhone 13']`.
 
 ## Faldgruber
