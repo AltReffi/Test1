@@ -202,7 +202,7 @@ const styles = StyleSheet.create({
   textInput: { borderWidth: 1, borderRadius: 10, paddingHorizontal: 14, minHeight: 48, fontSize: 17 },
   label: { fontSize: 16, marginTop: 10, marginBottom: 8 },
   help: { fontSize: 13, marginTop: 6, marginBottom: 4, lineHeight: 18 },
-  tableRow: { flexDirection: "row", paddingVertical: 6, borderBottomWidth: StyleSheet.hairlineWidth },
+  tableRow: { flexDirection: "row", gap: 6, paddingVertical: 6, borderBottomWidth: StyleSheet.hairlineWidth },
   cell: { flex: 1, fontSize: 15, textAlign: "right", fontVariant: ["tabular-nums"] },
   first: { flex: 0.8, textAlign: "left" },
   solRow: { flexDirection: "row", alignItems: "center", gap: 12 },

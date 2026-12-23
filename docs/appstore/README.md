@@ -1,7 +1,7 @@
 # App Store: klar til udgivelse
 
 ## Det skal du selv gøre
-Alt andet er klar. Tag punkterne i rækkefølge.
+Tag punkterne i rækkefølge.
 
 1. **Gennemse og flet** grenen `whist-klar-til-app-store` til `main`, og push. Den indeholder også `fix/gemmefejl-advarsel`.
 2. **Udgiv webappen igen.** Slet og fortryd virker først på whist-regnskab.vercel.app efter dette:
@@ -20,7 +20,11 @@ Alt andet er klar. Tag punkterne i rækkefølge.
    ```bash
    npx eas-cli@latest init
    ```
-6. **Byg.** EAS spørger efter dit Apple-login og laver certifikaterne:
+6. **Byg.** Opdater først de 12 pakker, `npx expo-doctor` melder om, og bed Claude teste igen bagefter:
+   ```bash
+   npx expo install --fix
+   ```
+   EAS spørger efter dit Apple-login og laver certifikaterne:
    ```bash
    npx eas-cli@latest build --platform ios --profile production
    ```

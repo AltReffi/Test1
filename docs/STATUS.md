@@ -82,7 +82,7 @@ En dansk **pointtæller til es-makker whist** i App Store (og senere Google Play
 - **Ikke med endnu (husregler):** kvarte, stærke, jernhånd. Ejeren har sagt, at gruppen ikke bruger dem.
 
 ## Næste skridt (forslag)
-1. **Test ved et rigtigt bord**, og ret det, der føles langsomt eller forkert. Hele appen er prøvet i browseren (320 og 375 punkter bred) og på iPhone 18 Pro-simulatoren i Expo Go. **Ikke prøvet:** en rigtig telefon, et rigtigt build (splash, "Gem billede" i Fotos, danske systemtekster), rigtig diktering, VoiceOver slået til (kun navnene er læst) og Android.
+1. **Test ved et rigtigt bord**, og ret det, der føles langsomt eller forkert. Hele appen er prøvet i browseren (de vigtigste skærme også 375 punkter bred, stillingstavlen 320) og på iPhone 18 Pro-simulatoren i Expo Go. **Ikke prøvet:** en rigtig telefon, en lille iPhone, et rigtigt build (splash, "Gem billede" i Fotos, danske systemtekster), rigtig diktering, VoiceOver slået til (kun navnene er læst) og Android.
 2. Bordvisning til iPad.
 3. Når udviklerkontoen er købt: følg listen øverst i `docs/appstore/README.md` (EAS Build, TestFlight, App Store Connect, Small Business Program).
 4. `npx expo-doctor` melder 12 pakker med nyere rettelser. Kør `npx expo install --fix`, og test igen, før første build.
