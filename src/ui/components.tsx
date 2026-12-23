@@ -1,9 +1,13 @@
 import { Children, type ReactNode } from "react";
-import { Pressable, StyleSheet, Text, View, type ViewStyle } from "react-native";
+import { Platform, Pressable, StyleSheet, Text, View, type ViewStyle } from "react-native";
 import { formatPoints, useTheme } from "./theme";
 
-/** Ved stor tekst skrumper teksten i stedet for at knække, så "−960" ikke bliver til "−96" og "0". */
-export const oneLine = { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.4 } as const;
+/**
+ * Ved stor tekst skrumper teksten i stedet for at knække, så "−960" ikke bliver til "−96" og "0".
+ * Browseren kan ikke skrumpe tekst og ville klippe den ("−1.1…"), så dér gælder det ikke.
+ */
+export const oneLine = Platform.OS === "web" ? {} : ({ numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.4 } as const);
+const noWrapOnWeb = Platform.OS === "web" ? ({ whiteSpace: "nowrap" } as object) : null;
 
 export function Section({ title, children, right }: { title: string; children: ReactNode; right?: ReactNode }) {
   const t = useTheme();
@@ -127,7 +131,7 @@ export function Points({ value, size = 15, bold }: { value: number; size?: numbe
   const t = useTheme();
   const color = value > 0 ? t.positive : value < 0 ? t.negative : t.textMuted;
   return (
-    <Text {...oneLine} style={{ color, fontSize: size, fontWeight: bold ? "700" : "500", fontVariant: ["tabular-nums"] }}>
+    <Text {...oneLine} style={[{ color, fontSize: size, fontWeight: bold ? "700" : "500", fontVariant: ["tabular-nums"] }, noWrapOnWeb]}>
       {formatPoints(value)}
     </Text>
   );
