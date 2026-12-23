@@ -1,5 +1,6 @@
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { Platform, View } from "react-native";
 import { GamesProvider } from "@/game/store";
 import { StorageWarning } from "@/ui/StorageWarning";
 import { useTheme } from "@/ui/theme";
@@ -10,6 +11,17 @@ export default function RootLayout() {
     <GamesProvider>
       <StatusBar style="auto" />
       <Stack
+        // På iPhone dækker modaler den fælles bjælke nedenfor, så dér vises advarslen også inde i modalen.
+        screenLayout={({ children, options }) =>
+          Platform.OS === "ios" && options.presentation === "modal" ? (
+            <View style={{ flex: 1 }}>
+              <View style={{ flex: 1 }}>{children}</View>
+              <StorageWarning />
+            </View>
+          ) : (
+            <>{children}</>
+          )
+        }
         screenOptions={{
           headerStyle: { backgroundColor: t.bg },
           headerTintColor: t.accent,
