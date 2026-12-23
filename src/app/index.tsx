@@ -50,7 +50,7 @@ export default function HomeScreen() {
             <View style={styles.scoreRow}>
               {game.players.map((p) => (
                 <View key={p} style={styles.scoreCell}>
-                  <Text numberOfLines={1} style={{ color: t.textMuted, fontSize: 13 }}>
+                  <Text numberOfLines={1} maxFontSizeMultiplier={1.6} style={{ color: t.textMuted, fontSize: 13 }}>
                     {p}
                   </Text>
                   <Points value={score[p] ?? 0} bold />

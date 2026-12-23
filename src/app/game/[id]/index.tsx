@@ -2,7 +2,7 @@ import { Stack, router, useLocalSearchParams } from "expo-router";
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { describeRound, firstDealerFor, gameSystem, nextDealer, roundsWithRunningTotals } from "@/game/model";
 import { useGames } from "@/game/store";
-import { Button, Points } from "@/ui/components";
+import { Button, Points, oneLine } from "@/ui/components";
 import { confirmDestructive } from "@/ui/confirm";
 import { useTheme } from "@/ui/theme";
 
@@ -66,11 +66,11 @@ export default function GameScreen() {
         <View style={[styles.totals, { backgroundColor: t.surface, borderColor: t.border }]}>
           {game.players.map((p) => (
             <View key={p} accessible style={styles.totalCell}>
-              <Text numberOfLines={1} style={[styles.name, { color: t.text }]}>
+              <Text numberOfLines={1} maxFontSizeMultiplier={1.6} style={[styles.name, { color: t.text }]}>
                 {p}
               </Text>
               <Points value={current[p] ?? 0} size={22} bold />
-              <Text style={[styles.dealerMark, { color: t.accent }]}>{p === dealer ? "giver" : " "}</Text>
+              <Text {...oneLine} style={[styles.dealerMark, { color: t.accent }]}>{p === dealer ? "giver" : " "}</Text>
             </View>
           ))}
         </View>

@@ -62,7 +62,7 @@ function PlayerCard({ s, pairs, showGames }: { s: PlayerStats; pairs: PairStats[
       {rows.map(([label, value]) => (
         <View key={label} accessible style={styles.kv}>
           <Text style={{ color: t.textMuted, fontSize: 15 }}>{label}</Text>
-          <Text style={{ color: t.text, fontSize: 15, fontVariant: ["tabular-nums"], flexShrink: 1, textAlign: "right" }}>{value}</Text>
+          <Text style={{ color: t.text, fontSize: 15, fontVariant: ["tabular-nums"], flexShrink: 1, marginLeft: "auto", textAlign: "right" }}>{value}</Text>
         </View>
       ))}
     </View>
@@ -156,7 +156,8 @@ const styles = StyleSheet.create({
   rowName: { fontSize: 17, fontWeight: "600" },
   help: { marginTop: 8, fontSize: 13 },
   card: { borderWidth: 1, borderRadius: 14, padding: 14, gap: 6 },
-  cardHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", marginBottom: 4 },
+  cardHeader: { flexDirection: "row", flexWrap: "wrap", columnGap: 12, justifyContent: "space-between", alignItems: "baseline", marginBottom: 4 },
   cardName: { fontSize: 18, fontWeight: "700" },
-  kv: { flexDirection: "row", justifyContent: "space-between", gap: 12 },
+  // Ved stor tekst rykker værdien ned på næste linje. Uden wrap blev den klemt helt væk.
+  kv: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", columnGap: 12 },
 });

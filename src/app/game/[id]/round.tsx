@@ -273,7 +273,7 @@ export default function RoundScreen() {
           <View style={styles.preview}>
             {game.players.map((p) => (
               <View key={p} accessible style={styles.previewCell}>
-                <Text numberOfLines={1} style={{ color: t.textMuted, fontSize: 12 }}>
+                <Text numberOfLines={1} maxFontSizeMultiplier={1.6} style={{ color: t.textMuted, fontSize: 12 }}>
                   {p}
                 </Text>
                 {p in preview ? <Points value={preview[p] ?? 0} bold /> : <Text style={{ color: t.textMuted }}>–</Text>}

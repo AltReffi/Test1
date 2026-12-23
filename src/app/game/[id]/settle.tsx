@@ -102,8 +102,8 @@ export default function SettleScreen() {
 
 const styles = StyleSheet.create({
   container: { padding: 16, paddingBottom: 48 },
-  row: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth },
-  name: { fontSize: 17, fontWeight: "600" },
+  row: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 12, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth },
+  name: { flexShrink: 1, fontSize: 17, fontWeight: "600" }, // Lange navne knækker, så beløbet bliver på skærmen.
   amount: { fontSize: 17, fontWeight: "700", fontVariant: ["tabular-nums"] },
   help: { marginTop: 10, fontSize: 13 },
   shareRow: { flexDirection: "row", gap: 10, marginTop: 8 },
