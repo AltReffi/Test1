@@ -1,9 +1,24 @@
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import type { ReactNode } from "react";
 import { Platform, View, useColorScheme } from "react-native";
-import { GamesProvider } from "@/game/store";
+import { GamesProvider, useGames } from "@/game/store";
 import { StorageWarning } from "@/ui/StorageWarning";
 import { useTheme } from "@/ui/theme";
+
+function ScreenBody({ modal, children }: { modal: boolean; children: ReactNode }) {
+  const { loaded } = useGames();
+  // Formularerne læser spillet, når de åbnes. Uden denne ventetid er de tomme, når webappen genindlæses på dem.
+  if (!loaded) return null;
+  // På iPhone dækker modaler den fælles bjælke nedenfor, så dér vises advarslen også inde i modalen.
+  if (Platform.OS !== "ios" || !modal) return <>{children}</>;
+  return (
+    <View style={{ flex: 1 }}>
+      <View style={{ flex: 1 }}>{children}</View>
+      <StorageWarning />
+    </View>
+  );
+}
 
 export default function RootLayout() {
   const t = useTheme();
@@ -14,17 +29,7 @@ export default function RootLayout() {
       <GamesProvider>
         <StatusBar style="auto" />
         <Stack
-          // På iPhone dækker modaler den fælles bjælke nedenfor, så dér vises advarslen også inde i modalen.
-          screenLayout={({ children, options }) =>
-            Platform.OS === "ios" && options.presentation === "modal" ? (
-              <View style={{ flex: 1 }}>
-                <View style={{ flex: 1 }}>{children}</View>
-                <StorageWarning />
-              </View>
-            ) : (
-              <>{children}</>
-            )
-          }
+          screenLayout={({ children, options }) => <ScreenBody modal={options.presentation === "modal"}>{children}</ScreenBody>}
           screenOptions={{
             headerStyle: { backgroundColor: t.bg },
             headerTintColor: t.accent,
