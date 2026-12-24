@@ -3,7 +3,7 @@ import { Stack, router, useLocalSearchParams } from "expo-router";
 import { useRef, useState } from "react";
 import { ScrollView, StyleSheet, Text, TextInput, View, type ScrollViewInstance } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { scoreRound, trumpBidValue, trumpOutcome, type PlayerId, type SolKind } from "@/scoring";
+import { scoreRound, type PlayerId, type SolKind } from "@/scoring";
 import {
   PAHAENG_OPTIONS,
   SOL_LABELS,
@@ -13,14 +13,16 @@ import {
   emptyDraft,
   roundFromDraft,
   gameSystem,
+  ladderText,
   nextDealer,
+  withPahaeng,
   type RoundDraft,
 } from "@/game/model";
 import { draftFromSpeech, isConfirmation } from "@/game/speech";
 import { useGames } from "@/game/store";
 import { Button, Chip, ChipGrid, ChipRow, Points, Section } from "@/ui/components";
 import { confirmDestructive } from "@/ui/confirm";
-import { formatPoints, useTheme } from "@/ui/theme";
+import { useTheme } from "@/ui/theme";
 
 const LEVELS = [7, 8, 9, 10, 11, 12, 13];
 const TRICKS = Array.from({ length: 14 }, (_, i) => i);
@@ -56,9 +58,7 @@ export default function RoundScreen() {
   let ladder: string | null = null;
   if (draft.type === "trump" && draft.level !== null) {
     const bid = { level: draft.level, pahaeng: draft.pahaeng, vips: draft.vips, trump: draft.trump ?? undefined };
-    const value = trumpBidValue(system, bid);
-    const bet = trumpOutcome(system, bid, draft.level - 1);
-    ladder = `Hjemme ${formatPoints(value)} · pr. overstik +${value} · ét bet ${formatPoints(bet)}`;
+    ladder = ladderText(system, bid);
   }
 
   const save = () => {
@@ -175,13 +175,7 @@ export default function RoundScreen() {
                     compact
                     label={p === "ingen" ? "Alm." : capitalize(p)}
                     selected={draft.pahaeng === p}
-                    onPress={() =>
-                      update({
-                        pahaeng: p,
-                        vips: p === "vip" ? Math.max(1, draft.vips) : draft.vips,
-                        trump: p === "gode" ? "klør" : p === "sans" ? "sans" : draft.trump,
-                      })
-                    }
+                    onPress={() => setDraft((d) => withPahaeng(d, p))}
                   />
                 ))}
               </ChipGrid>

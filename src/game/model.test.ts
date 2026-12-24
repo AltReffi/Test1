@@ -10,6 +10,8 @@ import {
   describeRound,
   draftFromRound,
   emptyDraft,
+  ladderText,
+  withPahaeng,
   roundFromDraft,
   roundsWithRunningTotals,
   validatePlayers,
@@ -133,5 +135,42 @@ describe("nyt spil", () => {
     expect(g.systemId).toBe("jeberg");
     expect(stakeOere(g)).toBe(5);
     expect(g.rounds).toEqual([]);
+  });
+});
+
+describe("skift af påhæng", () => {
+  const base = { ...emptyDraft(), bidder: "Anna", partner: "Bo", level: 7, tricks: 7 };
+
+  it("fortrudt påhæng fordobler ikke meldingen", () => {
+    for (const p of ["vip", "gode", "sans", "halve"] as const) {
+      expect(withPahaeng(withPahaeng(base, p), "ingen")).toEqual(base);
+    }
+    expect(withPahaeng(withPahaeng(base, "vip"), "gode")).toMatchObject({ vips: 0, trump: "klør" });
+  });
+
+  it("bevarer antal vip og trumf, man selv har valgt", () => {
+    expect(withPahaeng({ ...base, vips: 2, trump: "spar" }, "halve")).toMatchObject({ vips: 2, trump: "spar" });
+    expect(withPahaeng({ ...base, vips: 2 }, "vip").vips).toBe(2);
+    const chosen = { ...base, pahaeng: "vip" as const, vips: 3 };
+    expect(withPahaeng(chosen, "vip")).toBe(chosen);
+  });
+});
+
+describe("meldestige", () => {
+  it("regner slembonus med ved 12 og 13", () => {
+    expect(ladderText(JEBERG, { level: 12, pahaeng: "ingen" })).toBe("Hjemme +420 · pr. overstik +420 · ét bet −640");
+    expect(ladderText(JEBERG, { level: 13, pahaeng: "ingen" })).toBe("Hjemme +840 · ét bet −1.280");
+  });
+
+  it("er uændret uden slembonus", () => {
+    expect(ladderText(WHIST_DK, { level: 8, pahaeng: "vip" })).toBe("Hjemme +40 · pr. overstik +40 · ét bet −80");
+  });
+});
+
+describe("ældre vip-runde uden antal", () => {
+  it("rettes som 1. vip", () => {
+    const round = { type: "trump" as const, seated: ["Anna", "Bo", "Carl", "Dorte"] as [string, string, string, string], bidder: "Anna", partner: "Bo", bid: { level: 7, pahaeng: "vip" as const }, tricks: 7 };
+    const draft = draftFromRound(round);
+    expect(ladderText(WHIST_DK, { level: 7, pahaeng: draft.pahaeng, vips: draft.vips })).toContain("Hjemme +20");
   });
 });

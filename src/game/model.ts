@@ -2,7 +2,9 @@ import {
   DEFAULT_SYSTEM,
   PRESET_SYSTEMS,
   ScoringError,
+  formatPoints,
   scoreRound,
+  trumpOutcome,
   type Deltas,
   type Pahaeng,
   type PlayerId,
@@ -10,6 +12,7 @@ import {
   type ScoringSystem,
   type SolKind,
   type Trump,
+  type TrumpBid,
 } from "@/scoring";
 
 /** Es-makker whist spilles af præcis fire spillere. */
@@ -128,6 +131,27 @@ export function emptyDraft(): RoundDraft {
   };
 }
 
+/** Skift påhæng. Det, det forrige påhæng selv satte (vip eller trumf), følger ikke med over i det nye. */
+export function withPahaeng(draft: RoundDraft, pahaeng: Pahaeng): RoundDraft {
+  if (pahaeng === draft.pahaeng) return draft;
+  const autoTrump: Partial<Record<Pahaeng, Trump>> = { gode: "klør", sans: "sans" };
+  const vips = draft.pahaeng === "vip" ? 0 : draft.vips;
+  const trump = draft.trump === autoTrump[draft.pahaeng] ? null : draft.trump;
+  return {
+    ...draft,
+    pahaeng,
+    vips: pahaeng === "vip" ? Math.max(1, vips) : vips,
+    trump: autoTrump[pahaeng] ?? trump,
+  };
+}
+
+/** Meldestige: hvad meldingen giver hjemme, for det næste stik og ved ét bet, inkl. slembonus (pr. spiller, 2 mod 2). */
+export function ladderText(system: ScoringSystem, bid: TrumpBid): string {
+  const home = trumpOutcome(system, bid, bid.level);
+  const over = bid.level < 13 ? ` · pr. overstik ${formatPoints(trumpOutcome(system, bid, bid.level + 1) - home)}` : "";
+  return `Hjemme ${formatPoints(home)}${over} · ét bet ${formatPoints(trumpOutcome(system, bid, bid.level - 1))}`;
+}
+
 export function draftFromRound(round: Round): RoundDraft {
   const base = emptyDraft();
   if (round.type === "pass") return { ...base, type: "pass" };
@@ -143,7 +167,7 @@ export function draftFromRound(round: Round): RoundDraft {
     partner: round.partner ?? "self",
     level: round.bid.level,
     pahaeng: round.bid.pahaeng,
-    vips: round.bid.vips ?? 0,
+    vips: round.bid.vips ?? (round.bid.pahaeng === "vip" ? 1 : 0), // Ældre vip-runder mangler antallet.
     trump: round.bid.trump ?? null,
     tricks: round.tricks,
   };
