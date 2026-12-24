@@ -128,6 +128,18 @@ export function emptyDraft(): RoundDraft {
   };
 }
 
+/**
+ * Skift påhæng. Vip, gode og sans sætter selv antal vip eller trumf, og det skal væk igen,
+ * når påhænget fravælges. Ellers fordobler det stadig i klassisk takst.
+ */
+export function choosePahaeng(draft: RoundDraft, pahaeng: Pahaeng): RoundDraft {
+  if (pahaeng === draft.pahaeng) return draft;
+  const implied = (p: Pahaeng): Trump | null => (p === "gode" ? "klør" : p === "sans" ? "sans" : null);
+  const vips = draft.pahaeng === "vip" ? 0 : draft.vips;
+  const trump = draft.trump === implied(draft.pahaeng) ? null : draft.trump;
+  return { ...draft, pahaeng, vips: pahaeng === "vip" ? Math.max(1, vips) : vips, trump: implied(pahaeng) ?? trump };
+}
+
 export function draftFromRound(round: Round): RoundDraft {
   const base = emptyDraft();
   if (round.type === "pass") return { ...base, type: "pass" };

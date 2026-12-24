@@ -69,6 +69,7 @@ En dansk **pointtæller til es-makker whist** i App Store (og senere Google Play
    - Web: efter genindlæsning af rundeskærmen lukkede "Gem runde" ikke, og et ekstra tryk gemte runden to gange. `unstable_settings.anchor` i `src/app/_layout.tsx` lægger nu forsiden bagved.
    - Stor tekst på lille iPhone: beløb i "Hvem betaler hvem" røg ud over kanten, "Point på egne meldinger" i statistikken manglede sit tal, og "GIVER" knækkede.
    - Expo 58.1 og de øvrige pakkeopdateringer. `npx expo-doctor` melder ingen fejl.
+22. Klassisk takst rettet (24. december 2026): et fravalgt påhæng fordobler ikke længere (`choosePahaeng` i `src/game/model.ts`), og meldestigen regner slembonus med (`bidSummary` i pointmotoren). Lange navne holder sig inden for skærmen.
 
 ## Vigtige beslutninger og antagelser
 - **Navn og bundle ID:** "Whist Regnskab" og `dk.whistregnskab.app` er godkendt af ejeren (3. november 2026). Bundle ID kan ikke ændres efter første upload.

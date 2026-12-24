@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { HJERTERES, JEBERG, WHIST_DK, customizeSystem } from "@/scoring";
+import { HJERTERES, JEBERG, WHIST_DK, customizeSystem, scoreRound } from "@/scoring";
 import {
+  choosePahaeng,
   createNewGame,
   checkRoundsAgainstSystem,
   summarizeSystem,
@@ -13,6 +14,7 @@ import {
   roundFromDraft,
   roundsWithRunningTotals,
   validatePlayers,
+  type RoundDraft,
 } from "./model";
 
 const four = ["Anna", "Bo", "Carl", "Dorte"];
@@ -44,7 +46,7 @@ describe("udkast → runde", () => {
   });
 
   it("vip og trumf gemmes kun i systemer der bruger dem", () => {
-    const d = { ...emptyDraft(), bidder: "Anna", partner: "Bo" as const, level: 9, pahaeng: "halve" as const, vips: 3, trump: "klør" as const, tricks: 9 };
+    const d: RoundDraft = { ...emptyDraft(), bidder: "Anna", partner: "Bo" as const, level: 9, pahaeng: "halve" as const, vips: 3, trump: "klør" as const, tricks: 9 };
     const plain = roundFromDraft(four, WHIST_DK, d);
     const jeberg = roundFromDraft(four, JEBERG, d);
     expect(plain.ok && plain.round.type === "trump" && plain.round.bid).toEqual({ level: 9, pahaeng: "halve" });
@@ -64,6 +66,28 @@ describe("udkast → runde", () => {
     const r = roundFromDraft(four, WHIST_DK, d);
     if (!r.ok) throw new Error(r.missing);
     expect(roundFromDraft(four, WHIST_DK, draftFromRound(r.round))).toEqual(r);
+  });
+});
+
+describe("skift af påhæng", () => {
+  const d: RoundDraft = { ...emptyDraft(), bidder: "Anna", partner: "Bo", level: 7, tricks: 7 };
+  const points = (draft: RoundDraft) => {
+    const r = roundFromDraft(four, JEBERG, draft);
+    return r.ok ? scoreRound(JEBERG, r.round).Anna : null;
+  };
+  it.each(["vip", "gode", "sans", "halve"] as const)("%s og tilbage til alm. giver de almindelige point igen", (p) => {
+    const chosen = choosePahaeng(d, p);
+    expect(points(chosen)).toBe(20);
+    expect(points(choosePahaeng(chosen, "ingen"))).toBe(10);
+  });
+  it("skift mellem påhæng fordobler kun én gang", () => {
+    expect(points(choosePahaeng(choosePahaeng(d, "vip"), "halve"))).toBe(20);
+    expect(points(choosePahaeng(choosePahaeng(d, "gode"), "halve"))).toBe(20);
+  });
+  it("vip og trumf, der er valgt for sig, bevares", () => {
+    const own = { ...d, vips: 2, trump: "hjerter" as const };
+    expect(choosePahaeng(own, "halve")).toMatchObject({ vips: 2, trump: "hjerter" });
+    expect(choosePahaeng(choosePahaeng(d, "vip"), "vip")).toMatchObject({ vips: 1 });
   });
 });
 

@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
   sectionHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 8 },
   sectionTitle: { fontSize: 13, fontWeight: "600", textTransform: "uppercase", letterSpacing: 0.6 },
   chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: { minWidth: 48, minHeight: 44, paddingHorizontal: 14, borderRadius: 10, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+  chip: { minWidth: 48, maxWidth: "100%", minHeight: 44, paddingHorizontal: 14, borderRadius: 10, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   chipWide: { flexGrow: 1 },
   chipCompact: { minWidth: 0, paddingHorizontal: 2 },
   grid: { gap: 6 },
