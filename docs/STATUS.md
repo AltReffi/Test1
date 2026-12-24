@@ -1,6 +1,6 @@
 # Status og overdragelse
 
-Senest opdateret: 24. december 2026. Punkt 22 er endnu ikke flettet eller udgivet på webappen. Læs denne fil først i en ny session.
+Senest opdateret: 24. december 2026. Alt ligger på `main`, men punkt 22 er endnu ikke udgivet på webappen. Læs denne fil først i en ny session.
 
 Skifter du fra skyen til din Mac, så se [HANDOFF-MAC.md](HANDOFF-MAC.md).
 
