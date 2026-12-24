@@ -1,6 +1,6 @@
 # Status og overdragelse
 
-Senest opdateret: 23. december 2026. Alt arbejde ligger på `main`. Webappen er udgivet med de sidste rettelser. Læs denne fil først i en ny session.
+Senest opdateret: 24. december 2026. Punkt 22 er endnu ikke flettet eller udgivet på webappen. Læs denne fil først i en ny session.
 
 Skifter du fra skyen til din Mac, så se [HANDOFF-MAC.md](HANDOFF-MAC.md).
 
@@ -69,6 +69,11 @@ En dansk **pointtæller til es-makker whist** i App Store (og senere Google Play
    - Web: efter genindlæsning af rundeskærmen lukkede "Gem runde" ikke, og et ekstra tryk gemte runden to gange. `unstable_settings.anchor` i `src/app/_layout.tsx` lægger nu forsiden bagved.
    - Stor tekst på lille iPhone: beløb i "Hvem betaler hvem" røg ud over kanten, "Point på egne meldinger" i statistikken manglede sit tal, og "GIVER" knækkede.
    - Expo 58.1 og de øvrige pakkeopdateringer. `npx expo-doctor` melder ingen fejl.
+22. Rettet efter ny gennemgang (24. december 2026):
+   - Klassisk takst: fortrudt "Vip" eller "Gode" fordoblede stadig pointene (`withPahaeng` i `src/game/model.ts`).
+   - "Ret runde" gik ned på ældre vip-runder uden gemt antal vip.
+   - Meldestigen regner slembonus med ved 12 og 13 (`ladderText`).
+   - Lange spillernavne på knapper går over to linjer i stedet for ud over skærmkanten.
 
 ## Vigtige beslutninger og antagelser
 - **Navn og bundle ID:** "Whist Regnskab" og `dk.whistregnskab.app` er godkendt af ejeren (3. november 2026). Bundle ID kan ikke ændres efter første upload.
