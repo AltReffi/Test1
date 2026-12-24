@@ -70,6 +70,16 @@ export function trumpOutcome(system: ScoringSystem, bid: TrumpBid, tricks: numbe
   return -loss;
 }
 
+/** Meldestigens tal: præcis hjemme, det næste overstik (null ved 13) og ét bet. Slembonus er regnet med. */
+export function bidSummary(system: ScoringSystem, bid: TrumpBid): { home: number; over: number | null; bet: number } {
+  const home = trumpOutcome(system, bid, bid.level);
+  return {
+    home,
+    over: bid.level < 13 ? trumpOutcome(system, bid, bid.level + 1) - home : null,
+    bet: trumpOutcome(system, bid, bid.level - 1),
+  };
+}
+
 /** Meldestige: udfaldet for hvert muligt antal stik 0–13 (pr. spiller på melderens side). */
 export function bidLadder(system: ScoringSystem, bid: TrumpBid): { tricks: number; amount: number }[] {
   return Array.from({ length: 14 }, (_, tricks) => ({ tricks, amount: trumpOutcome(system, bid, tricks) }));

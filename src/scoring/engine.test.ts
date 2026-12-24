@@ -12,6 +12,7 @@ import {
   scoreTrumpRound,
   settle,
   totals,
+  bidSummary,
   trumpBidValue,
   trumpOutcome,
   validateSystem,
@@ -142,6 +143,16 @@ describe("jeberg.eu (regneeksemplet fra siden)", () => {
       });
     expect(both(true).Anna).toBe(2 * S);
     expect(both(false).Anna).toBe(-4 * S);
+  });
+});
+
+describe("meldestigens tal", () => {
+  it("tager slembonus med ved melding 12 og 13", () => {
+    expect(bidSummary(JEBERG, bid(12))).toEqual({ home: 420, over: 420, bet: -640 });
+    expect(bidSummary(JEBERG, bid(13))).toEqual({ home: 840, over: null, bet: -1280 });
+  });
+  it("er meldingens værdi, når der ingen slembonus er", () => {
+    expect(bidSummary(WHIST_DK, bid(8))).toEqual({ home: 20, over: 20, bet: trumpOutcome(WHIST_DK, bid(8), 7) });
   });
 });
 

@@ -3,26 +3,25 @@ import { Stack, router, useLocalSearchParams } from "expo-router";
 import { useRef, useState } from "react";
 import { ScrollView, StyleSheet, Text, TextInput, View, type ScrollViewInstance } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { scoreRound, type PlayerId, type SolKind } from "@/scoring";
+import { bidSummary, scoreRound, type PlayerId, type SolKind } from "@/scoring";
 import {
   PAHAENG_OPTIONS,
   SOL_LABELS,
   TRUMP_OPTIONS,
+  choosePahaeng,
   describeRound,
   draftFromRound,
   emptyDraft,
   roundFromDraft,
   gameSystem,
-  ladderText,
   nextDealer,
-  withPahaeng,
   type RoundDraft,
 } from "@/game/model";
 import { draftFromSpeech, isConfirmation } from "@/game/speech";
 import { useGames } from "@/game/store";
 import { Button, Chip, ChipGrid, ChipRow, Points, Section } from "@/ui/components";
 import { confirmDestructive } from "@/ui/confirm";
-import { useTheme } from "@/ui/theme";
+import { formatPoints, useTheme } from "@/ui/theme";
 
 const LEVELS = [7, 8, 9, 10, 11, 12, 13];
 const TRICKS = Array.from({ length: 14 }, (_, i) => i);
@@ -58,7 +57,8 @@ export default function RoundScreen() {
   let ladder: string | null = null;
   if (draft.type === "trump" && draft.level !== null) {
     const bid = { level: draft.level, pahaeng: draft.pahaeng, vips: draft.vips, trump: draft.trump ?? undefined };
-    ladder = ladderText(system, bid);
+    const { home, over, bet } = bidSummary(system, bid);
+    ladder = [`Hjemme ${formatPoints(home)}`, over !== null && `pr. overstik ${formatPoints(over)}`, `ét bet ${formatPoints(bet)}`].filter(Boolean).join(" · ");
   }
 
   const save = () => {
@@ -175,7 +175,7 @@ export default function RoundScreen() {
                     compact
                     label={p === "ingen" ? "Alm." : capitalize(p)}
                     selected={draft.pahaeng === p}
-                    onPress={() => setDraft((d) => withPahaeng(d, p))}
+                    onPress={() => setDraft((d) => choosePahaeng(d, p))}
                   />
                 ))}
               </ChipGrid>
