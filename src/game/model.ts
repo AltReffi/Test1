@@ -206,7 +206,7 @@ export function roundFromDraft(players: PlayerId[], system: ScoringSystem, draft
         level: draft.level,
         pahaeng: draft.pahaeng,
         ...(perDoubling
-          ? { vips: draft.vips, trump: draft.trump ?? undefined }
+          ? { vips: draft.pahaeng === "vip" ? Math.max(1, draft.vips) : draft.vips, trump: draft.trump ?? undefined }
           : draft.pahaeng === "vip"
             ? { vips: Math.max(1, draft.vips) }
             : {}),

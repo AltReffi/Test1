@@ -1,4 +1,4 @@
-import { scoreRound, type PlayerId } from "@/scoring";
+import { balancesInOere, scoreRound, type PlayerId } from "@/scoring";
 import { gameSystem, stakeOere, type Game } from "./model";
 import { gamePlayerIds } from "./players";
 
@@ -173,10 +173,11 @@ export function computeStats(games: readonly Game[], since = 0): StatsResult {
     }
 
     const best = Math.max(...totals.values());
+    const oere = balancesInOere(Object.fromEntries(totals), stakeOere(game));
     for (const [p, total] of totals) {
       const s = get(p);
       if (total === best) s.wins++;
-      s.oere += Math.round(total * stakeOere(game));
+      s.oere += oere[p] ?? 0;
     }
   }
 

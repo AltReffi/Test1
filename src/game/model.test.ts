@@ -168,3 +168,12 @@ describe("ældre vip-runde uden antal", () => {
     expect(bidSummary(WHIST_DK, { level: 7, pahaeng: draft.pahaeng, vips: draft.vips }).home).toBe(20);
   });
 });
+
+describe("vip uden antal i klassisk takst", () => {
+  it("gemmes som mindst 1 vip, så reglerne kan skiftes bagefter", () => {
+    const r = roundFromDraft(four, JEBERG, { ...emptyDraft(), bidder: "Anna", partner: "Bo", level: 8, pahaeng: "vip", vips: 0, tricks: 8 });
+    if (!r.ok) throw new Error(r.missing);
+    expect(scoreRound(JEBERG, r.round).Anna).toBe(40);
+    expect(checkRoundsAgainstSystem(WHIST_DK, [r.round])).toBeNull();
+  });
+});

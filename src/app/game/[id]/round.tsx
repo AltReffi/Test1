@@ -199,7 +199,7 @@ export default function RoundScreen() {
               <>
                 <Section title="Antal vip">
                   <ChipRow>
-                    {[0, 1, 2, 3].map((v) => (
+                    {(draft.pahaeng === "vip" ? [1, 2, 3] : [0, 1, 2, 3]).map((v) => (
                       <Chip key={v} label={String(v)} accessibilityLabel={`${v} vip`} selected={draft.vips === v} onPress={() => update({ vips: v })} />
                     ))}
                   </ChipRow>

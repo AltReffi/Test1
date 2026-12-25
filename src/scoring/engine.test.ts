@@ -12,6 +12,7 @@ import {
   scoreTrumpRound,
   settle,
   totals,
+  balancesInOere,
   bidSummary,
   trumpBidValue,
   trumpOutcome,
@@ -267,5 +268,24 @@ describe("formatering", () => {
     expect(formatRounds(20)).toBe("20 runder");
     expect(formatKroner(-600)).toBe("−6,00 kr.");
     expect(formatKroner(1250)).toBe("12,50 kr.");
+  });
+});
+
+describe("beløb i hele øre", () => {
+  it("skæve point giver sum 0, og afregningen passer med de viste beløb", () => {
+    for (const t of [
+      { Anna: 12.5, Bo: 12.5, Carl: -12.5, Dorte: -12.5 },
+      { Anna: 0.3, Bo: 0.3, Carl: 0.3, Dorte: -0.9 },
+      { Anna: 200, Bo: -200, Carl: 0, Dorte: 0 },
+    ]) {
+      const shown = balancesInOere(t, 1);
+      expect(Object.values(shown).reduce((a, b) => a + b, 0)).toBe(0);
+      const net: Record<string, number> = { Anna: 0, Bo: 0, Carl: 0, Dorte: 0 };
+      for (const tr of settle(t, 1)) {
+        net[tr.from]! -= tr.oere;
+        net[tr.to]! += tr.oere;
+      }
+      expect(net).toEqual(shown);
+    }
   });
 });

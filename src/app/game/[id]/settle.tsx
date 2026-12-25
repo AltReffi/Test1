@@ -3,7 +3,7 @@ import * as Sharing from "expo-sharing";
 import { useRef, useState, type ComponentRef } from "react";
 import { ScrollView, Share, StyleSheet, Text, View } from "react-native";
 import { captureRef } from "react-native-view-shot";
-import { formatKroner, formatRounds, settle, totals } from "@/scoring";
+import { balancesInOere, formatKroner, formatRounds, settle, totals } from "@/scoring";
 import { gameSystem, stakeLabel, stakeOere } from "@/game/model";
 import { resultText } from "@/game/shareText";
 import { useGames } from "@/game/store";
@@ -43,6 +43,7 @@ export default function SettleScreen() {
   const score = totals(gameSystem(game), game.players, game.rounds);
   const ranked = [...game.players].sort((a, b) => (score[b] ?? 0) - (score[a] ?? 0));
   const stake = stakeOere(game);
+  const oere = balancesInOere(score, stake);
   const transfers = stake > 0 ? settle(score, stake) : [];
 
   return (
@@ -65,7 +66,7 @@ export default function SettleScreen() {
               </Text>
               <View style={{ alignItems: "flex-end" }}>
                 <Points value={score[p] ?? 0} size={17} bold />
-                {stake > 0 && <Text style={{ color: t.textMuted, fontSize: 13 }}>{formatKroner(Math.round((score[p] ?? 0) * stake))}</Text>}
+                {stake > 0 && <Text style={{ color: t.textMuted, fontSize: 13 }}>{formatKroner(oere[p] ?? 0)}</Text>}
               </View>
             </View>
           ))}
