@@ -68,7 +68,7 @@ Hvis gennemgangen spørger til kronerne, kan du svare: *"Appen er en pointtælle
 https://gist.github.com/AltReffi/5addbfeccd0e037f622daeac9a81b320
 
 ## Support-URL
-https://gist.github.com/AltReffi/5addbfeccd0e037f622daeac9a81b320 (samme side som privatlivspolitikken, med kontakt-e-mail).
+https://whist-regnskab.vercel.app/support.html (hjælp og kontakt-e-mail; kilden er `public/support.html`).
 
 ## Pris
 29 kr. Vælg det prisniveau, der giver 29 kr. i Danmark. Ingen køb i appen.
